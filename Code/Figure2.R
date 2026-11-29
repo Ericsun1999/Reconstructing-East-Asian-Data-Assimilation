@@ -5,8 +5,8 @@ here::i_am("Code/Figure2.R")
 #
 # This script produces:
 #   1. Figure2(a).png: annual counts of REACHES records
-#   2. Figure2(b).png: empirical frequencies of temperature levels
-#   3. Figure2(c).png: spatial distribution of REACHES records
+#   2. Figure2(b).png: spatial distribution of REACHES records
+#   3. Output/Tables/Table2_sample_composition.csv: modeling-sample counts
 #
 # Outputs are saved under:
 #   Output/Figure2/
@@ -81,19 +81,43 @@ if (anyNA(temperature$is_inferred_zero)) {
 }
 
 # ------------------------------------------------------------
-# 2. Figure 2(b): empirical frequencies of temperature levels
+# 2. Manuscript Table 2: documentary modeling-sample composition
 # ------------------------------------------------------------
-
-p_figure2b <- ggplot(
-  temperature,
-  aes(x = level)
-) +
-  geom_histogram(
-    bins = 9
-  ) +
-  theme(
-    text = element_text(size = 15)
+# The inferred-zero input retains each temperature report separately.
+# Its provenance flag permits an exact comparison of the two inputs.
+if (identical(temperature_input_mode, "augmented")) {
+  observed <- temperature %>% filter(!is_inferred_zero)
+  sample_counts <- function(x) {
+    c(
+      "Modeled entries" = nrow(x),
+      "Distinct site-years" = nrow(distinct(x, year, long, lat)),
+      "Distinct sites" = nrow(distinct(x, long, lat)),
+      "Years with included indices" = n_distinct(x$year),
+      "Category -2 (very cold)" = sum(x$level == -2),
+      "Category -1 (cold)" = sum(x$level == -1),
+      "Category 0 (normal)" = sum(x$level == 0),
+      "Category 1 (warm)" = sum(x$level == 1)
+    )
+  }
+  original_counts <- sample_counts(observed)
+  augmented_counts <- sample_counts(temperature)
+  if (any(augmented_counts[5:8] < original_counts[5:8]) ||
+      sum(temperature$is_inferred_zero) !=
+        nrow(temperature) - nrow(observed)) {
+    stop("Inconsistent documentary composition for Table 2.")
+  }
+  table2 <- data.frame(
+    Quantity = names(original_counts),
+    "Temperature only" = unname(as.integer(original_counts)),
+    Augmented = unname(as.integer(augmented_counts)),
+    check.names = FALSE
   )
+  tables_dir <- here::here("Output", "Tables")
+  dir.create(tables_dir, recursive = TRUE, showWarnings = FALSE)
+  readr::write_csv(
+    table2, file.path(tables_dir, "Table2_sample_composition.csv")
+  )
+}
 
 # ------------------------------------------------------------
 # 3. Figure 2(a): annual counts of REACHES records
@@ -125,7 +149,7 @@ p_figure2a <- ggplot(
   )
 
 # ------------------------------------------------------------
-# 4. Figure 2(c): spatial distribution of REACHES records
+# 4. Figure 2(b): spatial distribution of REACHES records
 # ------------------------------------------------------------
 
 # Preserve the grouped data structure used in the original code.
@@ -196,7 +220,7 @@ plot_originREACHES_map <- function(
     )
 }
 
-p_figure2c <- plot_originREACHES_map(temp2)
+p_figure2b <- plot_originREACHES_map(temp2)
 
 # ------------------------------------------------------------
 # 5. Save Figure 2 panels
@@ -231,23 +255,15 @@ ggsave(
     "Figure2(b).png"
   ),
   plot = p_figure2b,
-  width = 4,
-  height = 2.5,
-  units = "in",
-  dpi = 300
-)
-
-ggsave(
-  filename = file.path(
-    figure2_output_dir,
-    "Figure2(c).png"
-  ),
-  plot = p_figure2c,
   width = 5,
   height = 4,
   units = "in",
   dpi = 300
 )
+
+# Avoid leaving a misleading obsolete third panel after reruns.
+stale_panel <- file.path(figure2_output_dir, "Figure2(c).png")
+if (file.exists(stale_panel)) unlink(stale_panel)
 
 message(
   "All Figure 2 panels were saved to: ",
@@ -258,5 +274,4 @@ message(
 if (interactive()) {
   print(p_figure2a)
   print(p_figure2b)
-  print(p_figure2c)
 }

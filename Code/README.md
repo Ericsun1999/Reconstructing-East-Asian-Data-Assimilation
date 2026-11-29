@@ -675,14 +675,15 @@ Outputs:
 ```text
 Output/Figure2/Figure2(a).png
 Output/Figure2/Figure2(b).png
-Output/Figure2/Figure2(c).png
+Output/Tables/Table2_sample_composition.csv  # inferred-zero run only
 ```
 
 The panels show:
 
-- annual counts of REACHES documentary records;
-- empirical frequencies of documentary temperature levels; and
+- annual counts of modeled REACHES entries; and
 - the spatial distribution of REACHES records.
+The inferred-zero run also produces manuscript Table 2 from the
+explicit-temperature and precipitation-inferred entries.
 
 ### `Figure3.R`
 
@@ -1081,8 +1082,8 @@ Data/Population/
 Important outputs include:
 
 ```text
-Output/Tables/Table2_coverage_GAM.csv
-Output/Tables/Table2_Hgu_coefficient.csv
+Output/Tables/Table3_coverage_GAM.csv
+Output/Tables/Table3_Hgu_coefficient.csv
 Output/Tables/TableS2_M4_parametric_coefficients.csv
 Output/Tables/TableS2_M4_parametric_coefficients_formatted.csv
 ```
@@ -1105,6 +1106,10 @@ Outputs:
 Output/Validation/interval_compatibility_summary.csv
 Output/Validation/interval_compatibility_summary_formatted.csv
 ```
+
+The validation procedure uses every retained temperature report for the
+pilot covariance fit and scores every held-out report individually, while
+holding out whole site-years to prevent leakage.
 
 The validation procedure:
 

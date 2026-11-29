@@ -262,11 +262,6 @@ workflow <- list(
         "Output",
         "Figure2",
         "Figure2(b).png"
-      ),
-      file.path(
-        "Output",
-        "Figure2",
-        "Figure2(c).png"
       )
     )
   ),
@@ -584,7 +579,7 @@ workflow <- list(
       file.path(
         "Output",
         "Tables",
-        "Table2_coverage_GAM.csv"
+        "Table3_coverage_GAM.csv"
       ),
       file.path(
         "Output",
@@ -620,6 +615,16 @@ if (!temperature_input_mode %in% c("original", "augmented")) {
   stop("REACHES_TEMPERATURE_INPUT must be original or augmented.")
 }
 if (temperature_input_mode == "augmented") {
+  # Main Table 2 compares both inputs and is computed once from the
+  # provenance-preserving primary (augmented) documentary sample.
+  figure2_position <- which(vapply(
+    workflow, function(step) identical(step$id, "figure2"), logical(1L)
+  ))
+  if (length(figure2_position) != 1L) stop("Missing Figure 2 step.")
+  workflow[[figure2_position]]$expected <- c(
+    workflow[[figure2_position]]$expected,
+    file.path("Output", "Tables", "Table2_sample_composition.csv")
+  )
   calibration_position <- which(vapply(
     workflow, function(step) identical(step$id, "calibration"), logical(1L)
   ))

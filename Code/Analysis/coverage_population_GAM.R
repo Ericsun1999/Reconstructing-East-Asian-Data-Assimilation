@@ -2,7 +2,7 @@ here::i_am("Code/Analysis/coverage_population_GAM.R")
 
 # ============================================================
 # Documentary coverage and historical-population GAM analysis
-# corresponding to manuscript Section 5.1 and Table 2.
+# corresponding to manuscript Section 5.1 and Table 3.
 #
 # Analysis grid:
 #   Native LME land grid over East Asia
@@ -44,10 +44,10 @@ here::i_am("Code/Analysis/coverage_population_GAM.R")
 #   Data/population/1953_pd.tif
 #
 # Main outputs:
-#   Output/Tables/Table2_coverage_GAM.csv
-#   Output/Tables/Table2_coverage_GAM_formatted.csv
-#   Output/Tables/Table2_nested_comparisons.csv
-#   Output/Tables/Table2_Hgu_coefficient.csv
+#   Output/Tables/Table3_coverage_GAM.csv
+#   Output/Tables/Table3_coverage_GAM_formatted.csv
+#   Output/Tables/Table3_nested_comparisons.csv
+#   Output/Tables/Table3_Hgu_coefficient.csv
 #   Output/Tables/TableS2_M4_parametric_coefficients.csv
 #   Output/Tables/TableS2_M4_parametric_coefficients_formatted.csv
 #
@@ -1414,7 +1414,7 @@ saveRDS(
 )
 
 # ------------------------------------------------------------
-# 8. Construct manuscript Table 2
+# 8. Construct manuscript Table 3
 # ------------------------------------------------------------
 
 additional_terms <- c(
@@ -1487,7 +1487,7 @@ readr::write_csv(
   model_table,
   file.path(
     output_table_dir,
-    "Table2_coverage_GAM.csv"
+    "Table3_coverage_GAM.csv"
   )
 )
 
@@ -1495,7 +1495,7 @@ readr::write_csv(
   model_table_formatted,
   file.path(
     output_table_dir,
-    "Table2_coverage_GAM_formatted.csv"
+    "Table3_coverage_GAM_formatted.csv"
   )
 )
 
@@ -1619,7 +1619,7 @@ readr::write_csv(
   nested_comparisons,
   file.path(
     output_table_dir,
-    "Table2_nested_comparisons.csv"
+    "Table3_nested_comparisons.csv"
   )
 )
 
@@ -1933,7 +1933,7 @@ readr::write_csv(
 )
 
 # Preserve the previous population-coefficient output for
-# backward compatibility with the manuscript Table 2 workflow.
+# Auxiliary Hgu coefficient export for the manuscript Table 3 analysis.
 Hgu_coefficient <- m4_parametric_coefficients %>%
   filter(
     Term == "Hgu"
@@ -1958,7 +1958,7 @@ readr::write_csv(
   Hgu_coefficient,
   file.path(
     output_table_dir,
-    "Table2_Hgu_coefficient.csv"
+    "Table3_Hgu_coefficient.csv"
   )
 )
 
@@ -2102,7 +2102,7 @@ message(
   "Manuscript table saved to: ",
   file.path(
     output_table_dir,
-    "Table2_coverage_GAM_formatted.csv"
+    "Table3_coverage_GAM_formatted.csv"
   )
 )
 

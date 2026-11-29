@@ -989,47 +989,31 @@ year_ticks <- seq(
   by = 100
 )
 
+# Same visual scale across every cluster and product in Figure S1.
+# Figure 6 keeps its own independent index-range specification.
+# REACHES is an index, while LME/posterior are centered degrees Celsius.
+s1_limits <- c(-0.8, 0.5)
+s1_ticks <- c(-0.8, -0.4, 0, 0.4)
+
 panel_settings <- list(
   reaches = list(
     matrix = reaches_evaluated,
-    limits = c(
-      -1.7,
-      0.3
-    ),
-    ticks = c(
-      -1.5,
-      -1,
-      -0.5,
-      0
-    ),
+    limits = s1_limits,
+    ticks = s1_ticks,
     title_prefix = "REACHES Cluster",
     y_label = "Index"
   ),
   lme = list(
     matrix = lme_evaluated,
-    limits = c(
-      -0.5,
-      0.5
-    ),
-    ticks = c(
-      -0.5,
-      0,
-      0.5
-    ),
+    limits = s1_limits,
+    ticks = s1_ticks,
     title_prefix = "LME Cluster",
     y_label = "Centered temperature"
   ),
   posterior = list(
     matrix = posterior_evaluated,
-    limits = c(
-      -1,
-      1
-    ),
-    ticks = c(
-      -1,
-      0,
-      1
-    ),
+    limits = s1_limits,
+    ticks = s1_ticks,
     title_prefix = "Posterior Cluster",
     y_label = "Centered temperature"
   )
