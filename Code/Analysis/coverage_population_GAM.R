@@ -61,10 +61,11 @@ here::i_am("Code/Analysis/coverage_population_GAM.R")
 #   - Only finite REACHES temperature-index records contribute
 #     to documentary coverage.
 #   - All four GAMs use the same complete-case panel.
-#   - REML selects smoothing parameters for all four models.
-#   - AIC/BIC are computed from the fitted GAMs, not by comparing
-#     raw REML scores across models with different fixed effects.
-#   - Nested analysis-of-deviance tests are approximate diagnostics.
+#   - ML selects smoothing parameters for all four models.
+#   - Because M1--M4 have different parametric terms, ML is
+#     preferable for cross-model likelihood comparisons.
+#   - AIC/BIC and approximate nested analysis-of-deviance
+#     tests are reported for model comparison.
 # ============================================================
 
 library(here)
@@ -225,10 +226,10 @@ message(
   lme_archive_file
 )
 
-# REML smoothing-parameter selection agrees with Supplement Section S4.
-# M1--M4 differ in their unpenalized covariates, so their raw REML
-# criteria must not be compared as likelihood-ratio statistics.
-gam_fit_method <- "REML"
+# ML is used because M1--M4 differ in their parametric terms
+# and are compared using AIC, BIC, and nested deviance tests.
+# Supplement Section S4 should explicitly describe ML fitting.
+gam_fit_method <- "ML"
 
 # Number of locations processed per nearest-grid calculation.
 nearest_cell_chunk_size <- 10000L
@@ -1505,10 +1506,10 @@ readr::write_csv(
 # ------------------------------------------------------------
 # 9. Nested model comparisons
 # ------------------------------------------------------------
-# These are exploratory approximate analysis-of-deviance tests from
-# the fitted models; they do not compare REML optimization scores.
-# The models differ only in their added unpenalized climate/population
-# covariates, but the smoothing parameters are estimated separately.
+# These are approximate analysis-of-deviance comparisons for
+# nested GAMs fitted by ML. Smoothing parameters and effective
+# degrees of freedom may differ across fits; interpret test
+# statistics and p-values with that qualification.
 #
 extract_nested_comparison <- function(
     reduced_model,
