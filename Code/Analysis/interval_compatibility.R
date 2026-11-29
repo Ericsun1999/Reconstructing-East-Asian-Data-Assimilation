@@ -1,7 +1,7 @@
 here::i_am("Code/Analysis/interval_compatibility.R")
 
 # ============================================================
-# Held-out interval-compatibility validation for Section 5.2
+# Held-out interval-compatibility sensitivity diagnostic (not manuscript Table 2)
 #
 # For each repetition:
 #   1. Identify event years containing at least five distinct
@@ -34,10 +34,13 @@ here::i_am("Code/Analysis/interval_compatibility.R")
 #   - Spatial distances are great-circle distances in km.
 #   - All source records at the selected held-out site-year are
 #     removed to prevent information leakage.
-#   - Pilot calibration uses one modal category per site-year,
-#     matching the covariance-calibration dataset.
+#   - Pilot calibration uses all retained temperature records,
+#     matching the current covariance-calibration dataset.
 #   - Prediction retains all remaining source records, matching
 #     the main interval-censored kriging implementation.
+#   - Each held-out source report is scored separately; complete
+#     site-years are held out to prevent leakage.
+#   - Latent spatial range uses the corrected direct L5 calibration.
 #   - Only the true covariance-matrix diagonal is set to Var(Z);
 #     repeated records at the same location retain the proper
 #     off-diagonal covariance.
@@ -222,12 +225,8 @@ temperature_raw <- temperature_raw %>%
     year = as.integer(
       year
     ),
-    long = as.numeric(
-      long
-    ),
-    lat = as.numeric(
-      lat
-    )
+    long = round(as.numeric(long), 8),
+    lat = round(as.numeric(lat), 8)
   ) %>%
   filter(
     year %in%
@@ -311,6 +310,9 @@ mode_first <- function(
   values[tied_rows[which.min(source_order[tied_rows])]]
 }
 
+# A unique site-year table is used ONLY to sample held-out locations
+# and to report duplicate diagnostics. Its representative modal level
+# must not enter the covariance fit or held-out report scoring.
 temperature_site_year <- temperature_raw %>%
   group_by(
     year,
@@ -515,9 +517,9 @@ split_validation_data <- function(
 # ------------------------------------------------------------
 
 estimate_pilot_variogram <- function(
-    training_site_year) {
+    training_records) {
 
-  spatial_data <- training_site_year %>%
+  spatial_data <- training_records %>%
     dplyr::select(
       level,
       year,
@@ -1394,16 +1396,16 @@ calibrate_covariance_parameters <- function(
       pilot_range_km
   )
 
-  calibrated_range_km <-
-    monotone_inverse(
-      x =
-        f3_data$alpha_km,
-      y =
-        f3_data$f3_alpha_km,
-      target =
-        pilot_range_km,
-      curve_name = "f3"
-    )
+  # L5 correction: fit_latent_range() already maps the pilot
+  # range to its latent range. Never invert that map twice.
+  calibrated_range_km <- fit_latent_range(
+    observed_range = pilot_range_km,
+    target_sill = pilot_partial_sill,
+    calibrated_process_variance = calibrated_process_variance,
+    covariance_lookup = covariance_lookup,
+    distances_km = distance_grid_km,
+    range_bounds_km = latent_range_bounds_km
+  )
 
   marginal <- ordinal_moments(
     calibrated_total_variance
@@ -2130,6 +2132,8 @@ compute_validation_metrics <- function(
 # ------------------------------------------------------------
 
 validation_settings <- list(
+  method_version = "raw-record-pilot-and-per-report-score-l5-v2",
+  source_md5 = unname(tools::md5sum(reaches_file)),
   analysis_years =
     analysis_years,
   number_of_repetitions =
@@ -2306,9 +2310,7 @@ if (first_repetition <= number_of_repetitions) {
     )
 
     pilot_fit <- estimate_pilot_variogram(
-      training_site_year =
-        split_data$
-          training_site_year
+      training_records = split_data$training_raw
     )
 
     calibrated_parameters <-
@@ -2336,10 +2338,25 @@ if (first_repetition <= number_of_repetitions) {
           calibrated_parameters
       )
 
+    # Compute one latent prediction for each held-out site-year,
+    # then evaluate each explicit source record at that site-year.
+    held_out_report_predictions <- held_out_predictions %>%
+      dplyr::select(-Z_obs) %>%
+      dplyr::inner_join(
+        split_data$held_out_raw %>%
+          dplyr::select(site_year_key, source_record_id, level),
+        by = "site_year_key"
+      ) %>%
+      dplyr::rename(Z_obs = level)
+    if (nrow(held_out_report_predictions) !=
+        nrow(split_data$held_out_raw) ||
+        anyNA(held_out_report_predictions$Z_obs)) {
+      stop("Not all held-out source reports received predictions.")
+    }
+
     validation_metrics <-
       compute_validation_metrics(
-        test_predictions =
-          held_out_predictions,
+        test_predictions = held_out_report_predictions,
         sigma_epsilon2 =
           calibrated_parameters$
             sigma_epsilon2,
@@ -2363,17 +2380,17 @@ if (first_repetition <= number_of_repetitions) {
           repetition,
         repetition_seed =
           repetition_seed,
-        number_of_held_out_sites =
-          nrow(
-            held_out_predictions
-          )
+        number_of_held_out_sites = nrow(held_out_predictions),
+        number_of_held_out_reports =
+          nrow(held_out_report_predictions)
       ) %>%
       dplyr::select(
         repetition,
         repetition_seed,
         nominal_level,
         compatibility,
-        number_of_held_out_sites
+        number_of_held_out_sites,
+        number_of_held_out_reports
       )
 
     result_lists$diagnostic_results[[repetition]] <- data.frame(
@@ -2386,9 +2403,9 @@ if (first_repetition <= number_of_repetitions) {
           eligible_years
         ),
       number_of_held_out_sites =
-        nrow(
-          held_out_predictions
-        ),
+        nrow(held_out_predictions),
+      number_of_held_out_reports =
+        nrow(held_out_report_predictions),
       number_of_training_site_years =
         nrow(
           split_data$
@@ -2452,7 +2469,7 @@ if (first_repetition <= number_of_repetitions) {
         repetition_seed =
           repetition_seed
       ),
-      held_out_predictions,
+      held_out_report_predictions,
       validation_metrics$
         observation_metrics
     )
@@ -2557,9 +2574,7 @@ compatibility_summary <-
   summarise(
     repetitions = n(),
     held_out_observations_per_repetition =
-      first(
-        number_of_held_out_sites
-      ),
+      mean(number_of_held_out_reports),
     mean_compatibility = mean(
       compatibility
     ),
