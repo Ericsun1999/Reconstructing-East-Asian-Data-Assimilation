@@ -1,0 +1,7 @@
+Term,Term_LaTeX,Estimate,Std. error,z value,p value
+Intercept,Intercept,7.944,2.133,3.725,1.96 × 10^-4
+Lbar_g,$\\bar{L}_g$,-0.379,0.052,-7.312,2.63 × 10^-13
+sigma_g,$\\sigma_g$,-28.452,6.193,-4.594,4.35 × 10^-6
+p_g^cold,$p_g^{\\mathrm{cold}}$,-25.425,10.294,-2.470,0.0135
+p_g^warm,$p_g^{\\mathrm{warm}}$,78.300,9.901,7.908,2.61 × 10^-15
+H_gu,$H_{gu}$,0.658,0.058,11.278,< 2 × 10^-16
