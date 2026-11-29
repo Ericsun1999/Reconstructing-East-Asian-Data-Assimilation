@@ -1090,7 +1090,19 @@ Output/Tables/TableS2_M4_parametric_coefficients.csv
 Output/Tables/TableS2_M4_parametric_coefficients_formatted.csv
 ```
 
-The script fits the baseline, climate-adjusted, population-adjusted, and full population-adjusted climate models.
+The script fits the baseline, climate-adjusted, population-adjusted, and
+full population-adjusted climate models using `mgcv::gam(method = "REML")`,
+consistent with Supplementary Section S4. Manuscript Table 3 is
+written to `Table3_coverage_GAM.csv`; the M4 coefficients for
+Supplementary Table S2 are also regenerated. AIC and BIC are calculated
+from the fitted GAMs, not from differences between raw REML scores
+(models M1–M4 differ in their fixed-effect terms). Nested
+analysis-of-deviance comparisons are approximate diagnostics.
+
+**After changing the fitting method, regenerate and replace the
+previous ML-generated Table 3 and Table S2 CSV results.** Do not
+simply rename the old `Result/*/Table/Table2_*.csv` files and
+treat their numbers as REML estimates.
 
 ### `Analysis/interval_compatibility.R`
 

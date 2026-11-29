@@ -61,8 +61,10 @@ here::i_am("Code/Analysis/coverage_population_GAM.R")
 #   - Only finite REACHES temperature-index records contribute
 #     to documentary coverage.
 #   - All four GAMs use the same complete-case panel.
-#   - ML, rather than REML, is used because models with different
-#     parametric terms are compared by AIC, BIC, and nested tests.
+#   - REML selects smoothing parameters for all four models.
+#   - AIC/BIC are computed from the fitted GAMs, not by comparing
+#     raw REML scores across models with different fixed effects.
+#   - Nested analysis-of-deviance tests are approximate diagnostics.
 # ============================================================
 
 library(here)
@@ -223,9 +225,10 @@ message(
   lme_archive_file
 )
 
-# ML is used because M1--M4 differ in their parametric terms and
-# are compared using AIC, BIC, and nested likelihood-based tests.
-gam_fit_method <- "ML"
+# REML smoothing-parameter selection agrees with Supplement Section S4.
+# M1--M4 differ in their unpenalized covariates, so their raw REML
+# criteria must not be compared as likelihood-ratio statistics.
+gam_fit_method <- "REML"
 
 # Number of locations processed per nearest-grid calculation.
 nearest_cell_chunk_size <- 10000L
@@ -1502,7 +1505,11 @@ readr::write_csv(
 # ------------------------------------------------------------
 # 9. Nested model comparisons
 # ------------------------------------------------------------
-
+# These are exploratory approximate analysis-of-deviance tests from
+# the fitted models; they do not compare REML optimization scores.
+# The models differ only in their added unpenalized climate/population
+# covariates, but the smoothing parameters are estimated separately.
+#
 extract_nested_comparison <- function(
     reduced_model,
     full_model,
@@ -1932,7 +1939,6 @@ readr::write_csv(
   )
 )
 
-# Preserve the previous population-coefficient output for
 # Auxiliary Hgu coefficient export for the manuscript Table 3 analysis.
 Hgu_coefficient <- m4_parametric_coefficients %>%
   filter(
