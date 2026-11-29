@@ -2182,6 +2182,22 @@ empty_result_lists <- function() {
 result_lists <- empty_result_lists()
 first_repetition <- 1L
 
+# An earlier validation checkpoint reflects the old modal-site-year
+# pilot fit and L5 range inversion. It must never be silently reused.
+# Replace only the script-owned checkpoint when its inputs/method differ.
+if (resume_from_checkpoint && file.exists(checkpoint_file)) {
+  saved_settings <- tryCatch(
+    readRDS(checkpoint_file)$settings, error = function(e) NULL
+  )
+  if (!identical(saved_settings, validation_settings)) {
+    message("Discarding an obsolete interval-validation checkpoint.")
+    unlink(checkpoint_file)
+    if (file.exists(checkpoint_file)) {
+      stop("Unable to replace the obsolete validation checkpoint.")
+    }
+  }
+}
+
 if (
   resume_from_checkpoint &&
     file.exists(

@@ -995,6 +995,21 @@ year_ticks <- seq(
 s1_limits <- c(-0.8, 0.5)
 s1_ticks <- c(-0.8, -0.4, 0, 0.4)
 
+# Warn instead of silently hiding unusually extreme curves at the
+# requested common display limits.
+s1_actual_range <- range(
+  reaches_evaluated, lme_evaluated, posterior_evaluated,
+  finite = TRUE
+)
+if (s1_actual_range[1L] < s1_limits[1L] ||
+    s1_actual_range[2L] > s1_limits[2L]) {
+  warning(
+    "Some Figure S1 curves exceed the shared y-axis limits. ",
+    "Data range: [", paste(signif(s1_actual_range, 3),
+                          collapse = ", "), "]."
+  )
+}
+
 panel_settings <- list(
   reaches = list(
     matrix = reaches_evaluated,
