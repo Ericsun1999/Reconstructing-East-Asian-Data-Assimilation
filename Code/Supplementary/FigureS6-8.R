@@ -1,12 +1,13 @@
-here::i_am("Code/Analysis/compare_augmentation_reconstructions.R")
+here::i_am("Code/Supplementary/FigureS6-8.R")
 
-# Compare archival Original and Augmented reconstructions using an
+# Generate Supplementary Figures S6--S8 and the accompanying
+# Original-versus-Augmented reconstruction comparison tables using an
 # identical observation model and an identical fixed extra variance.
 # Each input must be snapshotted with
 # Code/Analysis/snapshot_augmentation_reconstruction.R first.
 #
-# Rscript --vanilla Code/Analysis/compare_augmentation_reconstructions.R city
-# Rscript --vanilla Code/Analysis/compare_augmentation_reconstructions.R grid
+# Rscript --vanilla Code/Supplementary/FigureS6-8.R city
+# Rscript --vanilla Code/Supplementary/FigureS6-8.R grid
 
 library(here)
 library(readr)
@@ -16,7 +17,7 @@ library(ggplot2)
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 1L || !args[1L] %in% c("city", "grid")) {
-  stop("Usage: compare_augmentation_reconstructions.R <city|grid>")
+  stop("Usage: FigureS6-8.R <city|grid>")
 }
 stage <- args[1L]
 version_root <- trimws(Sys.getenv(
@@ -211,7 +212,7 @@ p_shift <- ggplot(city_years, aes(x = year)) +
     x = "Year", y = "Posterior mean difference (°C)"
   ) +
   theme_gray(base_size = 12)
-ggsave(file.path(result_dir, "city_posterior_mean_shifts.png"),
+ggsave(file.path(result_dir, "FigureS6.png"),
        p_shift, width = 11, height = 8, dpi = 300, bg = "white")
 
 p_sd <- ggplot(city_years, aes(x = year, y = sd_ratio)) +
@@ -224,7 +225,7 @@ p_sd <- ggplot(city_years, aes(x = year, y = sd_ratio)) +
     x = "Year", y = "Augmented / Original posterior SD"
   ) +
   theme_gray(base_size = 12)
-ggsave(file.path(result_dir, "city_posterior_sd_ratios.png"),
+ggsave(file.path(result_dir, "FigureS7.png"),
        p_sd, width = 11, height = 8, dpi = 300, bg = "white")
 
 covariance <- bind_rows(lapply(names(snapshots), function(mode) {
@@ -446,7 +447,7 @@ if (stage == "grid") {
       ) +
       theme_gray(base_size = 12)
     ggsave(
-      file.path(result_dir, "grid_mean_difference_map.png"),
+      file.path(result_dir, "FigureS8.png"),
       p_map, width = 8, height = 6, dpi = 300, bg = "white"
     )
   }

@@ -619,7 +619,7 @@ compare_versions <- function() {
         "--vanilla",
         shQuote(file.path(
           repository_root,
-          "Code", "Analysis", "compare_augmentation_reconstructions.R"
+          "Code", "Supplementary", "FigureS6-8.R"
         )),
         stage
       ),
