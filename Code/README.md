@@ -49,7 +49,7 @@ Code/
 │   └── run_single_version.R       Internal worker called by run_all.R
 ├── Supplementary/                 Supplementary figure scripts (S1–S3, S6–S9)
 │   ├── FigureS6-8.R              Generate S6–S8 and paired-comparison CSVs
-│   └── FigureS9/                 Python/TikZ reliability diagram and dependencies
+│   └── FigureS9.py               Python/TikZ reliability diagram and optional recomputation
 ├── Figure2.R ... Figure10.R        Main figure scripts
 ├── Figure9d.R                     Measurement variance helper definitions
 ├── cv_observation_variance.R      Required Original-input blocked-CV estimator
@@ -87,7 +87,7 @@ bias correction and `Prior.R` **once**. Both documentary-input
 workspaces then reuse the exact same prepared LME and prior files
 while separately recalibrating REACHES, recomputing complete spatial
 kriging, and regenerating Figures 2–10, Supplementary Figures S1–S5,
-associated tables, diagnostics and Kalman posteriors. The controller then produces Figures S6–S8 and redraws Figure S9 from the archived temperature-only reliability bins. See the [Figure S9 script documentation](#supplementaryfigures9build_figurepy) below for dependencies and the independent recomputation option.
+associated tables, diagnostics and Kalman posteriors. The controller then produces Figures S6–S8 and redraws Figure S9 from the archived temperature-only reliability bins. See the [Figure S9 script documentation](#supplementaryfigures9py) below for dependencies and the independent recomputation option.
 
 Outputs are **physically separate, including intermediate data**:
 
@@ -1068,27 +1068,21 @@ Output/Supplementary/FigureS3_plot_data.csv
 
 
 
-### `Supplementary/FigureS9/build_figure.py`
+### `Supplementary/FigureS9.py`
 
 Figure S9 (Supplementary Section S8.2) is the reliability diagram for held-out
-temperature-only documentary reports. The original `reliability_plot()` in
-`Supplementary/FigureS9/reproduce.py` fills `reliability_template.tex` with the
-diagram coordinates. The TikZ picture appears in the supplement under the
-label `fig:supp_ordinal_reliability`. The original Python sources and template
-are retained; `build_figure.py` exports the diagram as a cropped PDF.
+temperature-only documentary reports. The original reliability plotting and ordinal-validation functions are consolidated
+in `Supplementary/FigureS9.py`, together with the embedded TikZ template.
+The TikZ picture appears in the supplement under the label
+`fig:supp_ordinal_reliability`. The script exports the diagram as a cropped PDF.
 
-Install the Python dependencies from the repository root:
-
-```bash
-python3 -m pip install -r Code/Supplementary/FigureS9/requirements.txt
-```
-
-PDF rendering requires pdfLaTeX with the standalone, TikZ and Latin Modern packages.
+PDF rendering requires Python 3 and pdfLaTeX with the standalone, TikZ and Latin
+Modern packages. Redrawing archived bins uses only the Python standard library.
 
 #### Redraw from archived bin summaries
 
 ```bash
-python3 Code/Supplementary/FigureS9/build_figure.py
+python3 Code/Supplementary/FigureS9.py
 ```
 
 Input: `Result/original/Validation/reliability_bins.csv`.
@@ -1100,8 +1094,16 @@ to preserve the tracked reference copy.
 
 #### Regenerate from validation inputs
 
+Install the optional scientific Python dependencies (versions used for validation):
+
 ```bash
-OPENBLAS_NUM_THREADS=1 python3 Code/Supplementary/FigureS9/build_figure.py --recompute
+python3 -m pip install numpy==2.3.5 openpyxl==3.1.5 scipy==1.17.0
+```
+
+Then run:
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 Code/Supplementary/FigureS9.py --recompute
 ```
 
 This mode uses the inputs for Supplementary Section S8.2 at analysis revision
@@ -1110,7 +1112,7 @@ This mode uses the inputs for Supplementary Section S8.2 at analysis revision
 - `Data/temperature index value.v1.xlsx`
 - `Result/original/Validation/interval_compatibility_diagnostics.csv`
 
-`split_scores()` uses `ordinal_validation.py` to reconstruct each split with
+`split_scores()` reconstructs each split with
 its archived training-fit covariance parameters and checks the ranked
 probability score, accuracy and mean negative log score. `calibration_tables()`
 pools 15,411 held-out report evaluations from 30 temperature-only splits

@@ -98,14 +98,6 @@ if (actions["all"]) {
   if (!nzchar(python3) || !nzchar(Sys.which("pdflatex"))) {
     stop("Figure S9 requires python3 and pdfLaTeX. See Code/README.md (Figure S9).")
   }
-  status <- system2(
-    python3,
-    args = c("-c", shQuote("import numpy, openpyxl; from scipy.integrate import cumulative_simpson")),
-    stdout = "", stderr = "", wait = TRUE
-  )
-  if (!identical(as.integer(status), 0L)) {
-    stop("Install the Figure S9 Python dependencies: python3 -m pip install -r Code/Supplementary/FigureS9/requirements.txt")
-  }
 }
 if (nzchar(Sys.getenv("WORLDCLIM_OFFSETS_FILE", unset = ""))) {
   stop("The versioned common run uses the repository's prepared ",
@@ -658,7 +650,7 @@ compare_versions <- function() {
 }
 
 build_figure_s9 <- function() {
-  script <- file.path(repository_root, "Code", "Supplementary", "FigureS9", "build_figure.py")
+  script <- file.path(repository_root, "Code", "Supplementary", "FigureS9.py")
   output <- file.path(reconstruction_root, "original", "Output",
                       "Supplementary", "FigureS9.pdf")
   message("\nRendering Figure S9 from archived temperature-only reliability bins.")

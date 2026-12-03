@@ -89,13 +89,7 @@ Restore the project-specific R environment with:
 Rscript -e 'renv::restore(prompt = FALSE)'
 ```
 
-Install the additional Python dependencies for Figure S9 from the repository root:
-
-```bash
-python3 -m pip install -r Code/Supplementary/FigureS9/requirements.txt
-```
-
-Figure S9 also requires pdfLaTeX with the standalone, TikZ and Latin Modern packages. See the [Figure S9 script documentation](Code/README.md#supplementaryfigures9build_figurepy).
+Figure S9 requires Python 3 and pdfLaTeX with the standalone, TikZ and Latin Modern packages. No third-party Python packages are needed to redraw the archived reliability bins. Optional recomputation requires additional Python packages. See the [Figure S9 script documentation](Code/README.md#supplementaryfigures9py).
 
 The root `.Rprofile` activates the local `renv` environment for interactive R sessions started from the repository root.
 
@@ -421,9 +415,9 @@ Figure 6 selects the number of functional clusters **K** by BIC separately for e
 
 ### Figure S9: Reliability of held-out documentary reports
 
-Figure S9 uses the original Python/TikZ generator under `Code/Supplementary/FigureS9/`.
+Figure S9 uses the original Python/TikZ generator in `Code/Supplementary/FigureS9.py`.
 The full controller redraws it once from the archived temperature-only reliability bins.
-See [Code/README.md](Code/README.md#supplementaryfigures9build_figurepy) for standalone rendering and optional recomputation instructions.
+See [Code/README.md](Code/README.md#supplementaryfigures9py) for standalone rendering and optional recomputation instructions.
 
 ## City-Specific Spatial Locations
 
