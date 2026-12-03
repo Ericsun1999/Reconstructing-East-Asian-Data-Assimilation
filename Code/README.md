@@ -87,7 +87,7 @@ bias correction and `Prior.R` **once**. Both documentary-input
 workspaces then reuse the exact same prepared LME and prior files
 while separately recalibrating REACHES, recomputing complete spatial
 kriging, and regenerating Figures 2–10, Supplementary Figures S1–S5,
-associated tables, diagnostics and Kalman posteriors. The controller then produces Figures S6–S8 and redraws Figure S9 from the archived temperature-only reliability bins. See [Supplementary/FigureS9/README.md](Supplementary/FigureS9/README.md) for Python/pdfLaTeX dependencies and the independent recomputation option.
+associated tables, diagnostics and Kalman posteriors. The controller then produces Figures S6–S8 and redraws Figure S9 from the archived temperature-only reliability bins. See the [Figure S9 script documentation](#supplementaryfigures9build_figurepy) below for dependencies and the independent recomputation option.
 
 Outputs are **physically separate, including intermediate data**:
 
@@ -1067,6 +1067,58 @@ Output/Supplementary/FigureS3_plot_data.csv
 ```
 
 
+
+### `Supplementary/FigureS9/build_figure.py`
+
+Figure S9 (Supplementary Section S8.2) is the reliability diagram for held-out
+temperature-only documentary reports. The original `reliability_plot()` in
+`Supplementary/FigureS9/reproduce.py` fills `reliability_template.tex` with the
+diagram coordinates. The TikZ picture appears in the supplement under the
+label `fig:supp_ordinal_reliability`. The original Python sources and template
+are retained; `build_figure.py` exports the diagram as a cropped PDF.
+
+Install the Python dependencies from the repository root:
+
+```bash
+python3 -m pip install -r Code/Supplementary/FigureS9/requirements.txt
+```
+
+PDF rendering requires pdfLaTeX with the standalone, TikZ and Latin Modern packages.
+
+#### Redraw from archived bin summaries
+
+```bash
+python3 Code/Supplementary/FigureS9/build_figure.py
+```
+
+Input: `Result/original/Validation/reliability_bins.csv`.
+Output: `Figure/FigureS9.pdf` (the tracked reference PDF).
+The root `run_all.R --all` renders the diagram once from the archived bins
+without refitting the holdout models and writes it instead to
+`Output/Reconstructions/original/Output/Supplementary/FigureS9.pdf`
+to preserve the tracked reference copy.
+
+#### Regenerate from validation inputs
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 Code/Supplementary/FigureS9/build_figure.py --recompute
+```
+
+This mode uses the inputs for Supplementary Section S8.2 at analysis revision
+`8fecfd95ec5eb3df9130d7a03512d671f5210f79`:
+
+- `Data/temperature index value.v1.xlsx`
+- `Result/original/Validation/interval_compatibility_diagnostics.csv`
+
+`split_scores()` uses `ordinal_validation.py` to reconstruct each split with
+its archived training-fit covariance parameters and checks the ranked
+probability score, accuracy and mean negative log score. `calibration_tables()`
+pools 15,411 held-out report evaluations from 30 temperature-only splits
+(reports may be held out in more than one split). Each panel uses one
+cumulative category threshold (−2, −1 or 0); each of five probability bins
+of width 0.2 compares the mean predicted probability with the observed frequency.
+
+Both modes retain only the final PDF. Use `--output` to choose another PDF path.
 
 ## Additional Analysis and Table Scripts
 

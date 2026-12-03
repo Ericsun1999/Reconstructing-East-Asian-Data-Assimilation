@@ -95,7 +95,7 @@ Install the additional Python dependencies for Figure S9 from the repository roo
 python3 -m pip install -r Code/Supplementary/FigureS9/requirements.txt
 ```
 
-Figure S9 also requires pdfLaTeX with the standalone, TikZ and Latin Modern packages. See [Code/Supplementary/FigureS9/README.md](Code/Supplementary/FigureS9/README.md).
+Figure S9 also requires pdfLaTeX with the standalone, TikZ and Latin Modern packages. See the [Figure S9 script documentation](Code/README.md#supplementaryfigures9build_figurepy).
 
 The root `.Rprofile` activates the local `renv` environment for interactive R sessions started from the repository root.
 
@@ -421,28 +421,9 @@ Figure 6 selects the number of functional clusters **K** by BIC separately for e
 
 ### Figure S9: Reliability of held-out documentary reports
 
-The original Python/TikZ sources and their instructions are in
-[`Code/Supplementary/FigureS9/`](Code/Supplementary/FigureS9/README.md). The archived bin summaries
-are stored in `Result/original/Validation/reliability_bins.csv`. They pool
-15,411 report evaluations from the 30 temperature-only splits.
-
-To redraw the supplied reference PDF from the archived bins:
-
-```bash
-python3 Code/Supplementary/FigureS9/build_figure.py
-```
-
-This writes `Figure/FigureS9.pdf`. The root `run_all.R --all` instead
-writes the regenerated diagram to
-`Output/Reconstructions/original/Output/Supplementary/FigureS9.pdf`
-to preserve the tracked reference PDF. It does not rerun the holdout fits.
-
-To reconstruct the probabilities and bin summaries from the recorded
-temperature data and archived split-specific fitted covariance parameters:
-
-```bash
-OPENBLAS_NUM_THREADS=1 python3 Code/Supplementary/FigureS9/build_figure.py --recompute
-```
+Figure S9 uses the original Python/TikZ generator under `Code/Supplementary/FigureS9/`.
+The full controller redraws it once from the archived temperature-only reliability bins.
+See [Code/README.md](Code/README.md#supplementaryfigures9build_figurepy) for standalone rendering and optional recomputation instructions.
 
 ## City-Specific Spatial Locations
 

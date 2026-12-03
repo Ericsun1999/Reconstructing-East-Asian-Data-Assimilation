@@ -96,7 +96,7 @@ if (!reproduction_mode %in% c("full", "smoke")) {
 if (actions["all"]) {
   python3 <- Sys.which("python3")
   if (!nzchar(python3) || !nzchar(Sys.which("pdflatex"))) {
-    stop("Figure S9 requires python3 and pdfLaTeX. See Code/Supplementary/FigureS9/README.md.")
+    stop("Figure S9 requires python3 and pdfLaTeX. See Code/README.md (Figure S9).")
   }
   status <- system2(
     python3,
@@ -670,7 +670,7 @@ build_figure_s9 <- function() {
   )
   if (!identical(as.integer(status), 0L) || !file.exists(output) ||
       file.info(output)$size <= 0) {
-    stop("Figure S9 rendering failed. See Code/Supplementary/FigureS9/README.md.")
+    stop("Figure S9 rendering failed. See Code/README.md (Figure S9).")
   }
   message("Figure S9: ", output)
   invisible(NULL)
