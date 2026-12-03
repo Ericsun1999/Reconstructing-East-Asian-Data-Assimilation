@@ -1101,7 +1101,7 @@ python3 Code/Supplementary/FigureS9.py
 ```
 
 Input: `Result/original/Validation/reliability_bins.csv`.
-Output: `Figure/FigureS9.pdf` (the tracked reference PDF).
+Output: `Figure/Supplementary/FigureS9.pdf` (the tracked reference PDF).
 The root `run_all.R --all` renders the diagram once from the archived bins
 without refitting the holdout models and writes it instead to
 `Output/Reconstructions/original/Output/Supplementary/FigureS9.pdf`

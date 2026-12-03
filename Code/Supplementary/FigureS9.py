@@ -361,10 +361,10 @@ def main():
                         help="Study repository root (default: inferred from this script's location)")
     parser.add_argument("--recompute", action="store_true",
                         help="Recompute bins from the explicit temperature records and published split fits")
-    parser.add_argument("--output", type=Path, help="PDF path (default: Figure/FigureS9.pdf in the repository)")
+    parser.add_argument("--output", type=Path, help="PDF path (default: Figure/Supplementary/FigureS9.pdf in the repository)")
     args = parser.parse_args()
     repository = args.repository.resolve()
-    output = args.output or repository / "Figure/FigureS9.pdf"
+    output = args.output or repository / "Figure/Supplementary/FigureS9.pdf"
     if not shutil.which("pdflatex"):
         parser.error("The figure requires pdfLaTeX with the standalone, TikZ, and Latin Modern packages.")
 
