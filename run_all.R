@@ -319,7 +319,10 @@ prepare_shared <- function(rebuild = FALSE) {
     message("Reusing the verified independent LME and prior (once).")
     return(invisible(NULL))
   }
-  if (present && !rebuild) {
+  # Without a completed manifest, a previous run may have stopped during
+  # preparation or immediately after writing the last city outputs.
+  # Re-enter preparation; Prior.R validates its own checkpoints before reuse.
+  if (present && !rebuild && file.exists(common_manifest)) {
     stop("Existing shared LME/prior outputs do not match the ",
          "current input and code fingerprint. Use --rebuild-shared ",
          "deliberately, then rerun BOTH documentary-input versions.")
@@ -354,14 +357,20 @@ prepare_shared <- function(rebuild = FALSE) {
     stop("Shared LME/prior preparation was incomplete:\n",
          paste(missing, collapse = "\n"))
   }
+  manifest_tmp <- tempfile(pattern = ".shared-manifest-",
+                           tmpdir = dirname(common_manifest))
+  on.exit(unlink(manifest_tmp), add = TRUE)
   saveRDS(
     list(fingerprint = current,
          created = Sys.time(),
          output_md5 = unname(tools::md5sum(
            file.path(common_root, common_outputs)
          ))),
-    common_manifest
+    manifest_tmp
   )
+  if (!file.rename(manifest_tmp, common_manifest)) {
+    stop("Could not finalize shared manifest: ", common_manifest)
+  }
   message("Shared prior has been generated ONCE.")
   invisible(NULL)
 }

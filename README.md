@@ -231,6 +231,11 @@ The current workflow execution record is written to:
 Output/Reconstructions/<version>/Output/Logs/run_manifest.csv
 ```
 
+Prior CV saves a checkpoint after each completed lambda combination and
+after each city's final fits. If shared preparation is interrupted, rerun
+the same command without `--rebuild-shared` to resume compatible
+checkpoints. See [Code/README.md](Code/README.md) for details.
+
 During a fresh shared-prior fit, `Prior.R` reports its CV parameter
 combinations live in the terminal while preserving a copy in
 `Output/Reconstructions/shared/Output/Logs/*_prior.log`. If the

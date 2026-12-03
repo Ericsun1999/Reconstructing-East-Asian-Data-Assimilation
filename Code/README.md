@@ -252,6 +252,19 @@ steps continue writing their detailed output to separate log files.
 If a verified shared prior is reused, the Prior step is skipped and no
 new CV progress is printed.
 
+Prior CV checkpoints are written after each completed lambda combination,
+and both final fits are saved after each city, under
+`Output/Reconstructions/shared/Output/Intermediate/Prior/Checkpoints/`.
+If shared preparation is interrupted, repeat the same `run_all.R --all`
+command (without `--rebuild-shared`). Completed combinations and cities
+are reused if the input matrix, penalty grid, execution mode, optimization
+settings, code and software fingerprints match. Only an unfinished
+combination or unfinished final fit needs to be recomputed. LME preparation
+may run again before the Prior step resumes. Incompatible or unreadable
+checkpoints are ignored; `--rebuild-shared` deliberately deletes them.
+Do not run two writers in the same workspace simultaneously. Checkpoints
+are generated files, not additional manuscript inputs.
+
 ## Data-Preparation and Core Analysis Scripts
 
 ### `DataPreparation/prepare_lme_annual.R`

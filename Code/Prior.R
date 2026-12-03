@@ -846,6 +846,53 @@ fit_theta_once <- function(
 }
 
 
+
+# Checkpoints contain only completed work. Write a temporary file in the
+# same directory, then atomically replace the previous checkpoint.
+write_prior_checkpoint <- function(path, key, value) {
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  tmp <- tempfile(pattern = ".prior-", tmpdir = dirname(path))
+  on.exit(unlink(tmp), add = TRUE)
+  saveRDS(list(key = key, value = value), tmp, compress = FALSE)
+  if (!file.rename(tmp, path)) {
+    stop("Could not replace prior checkpoint: ", path)
+  }
+  invisible(NULL)
+}
+
+read_prior_checkpoint <- function(path, key, valid) {
+  if (!file.exists(path)) return(NULL)
+  saved <- tryCatch(readRDS(path), error = function(e) NULL)
+  if (!is.list(saved) || !identical(saved$key, key) ||
+      !isTRUE(tryCatch(valid(saved$value), error = function(e) FALSE))) {
+    message("Ignoring incompatible or unreadable prior checkpoint: ", path)
+    return(NULL)
+  }
+  saved$value
+}
+
+# Use the actual city input matrix as part of the key, so regeneration of
+# an identical LME input does not invalidate a checkpoint merely because
+# its file timestamp or path has changed.
+prior_checkpoint_key <- function(X) {
+  list(
+    schema = 1L,
+    script_md5 = unname(tools::md5sum(here::here("Code", "Prior.R"))),
+    lock_md5 = unname(tools::md5sum(here::here("renv.lock"))),
+    r_version = R.version.string,
+    platform = R.version$platform,
+    software = extSoftVersion(),
+    mode = reproduction_mode,
+    years = analysis_years,
+    lambda1 = lambda1_grid,
+    lambda2 = lambda2_grid,
+    lambda3 = lambda3_grid,
+    max_iter = max_iter,
+    tol = tol,
+    X = X
+  )
+}
+
 cv_select_lambdas <- function(
     X,
     lambda1_grid,
@@ -853,7 +900,9 @@ cv_select_lambdas <- function(
     lambda3_grid,
     max_iter,
     tol,
-    verbose = FALSE) {
+    verbose = FALSE,
+    checkpoint_file = NULL,
+    checkpoint_key = NULL) {
 
   J <- ncol(X)
 
@@ -865,6 +914,18 @@ cv_select_lambdas <- function(
   )
 
   combinations$CV <- NA_real_
+
+  if (!is.null(checkpoint_file)) {
+    saved_scores <- read_prior_checkpoint(
+      checkpoint_file, checkpoint_key,
+      function(x) is.double(x) && length(x) == nrow(combinations)
+    )
+    if (!is.null(saved_scores)) {
+      combinations$CV <- saved_scores
+      message("Resuming prior CV: ", sum(!is.na(saved_scores)), "/",
+              nrow(combinations), " combinations already completed.")
+    }
+  }
 
   best <- list(
     score = Inf,
@@ -879,65 +940,74 @@ cv_select_lambdas <- function(
     lambda2 <- combinations$lambda2[i]
     lambda3 <- combinations$lambda3[i]
 
-    scores <- numeric(J)
+    if (is.na(combinations$CV[i])) {
+      scores <- numeric(J)
 
-    for (fold in seq_len(J)) {
+      for (fold in seq_len(J)) {
 
-      training_columns <- setdiff(
-        seq_len(J),
-        fold
-      )
-
-      X_train <- X[
-        ,
-        training_columns,
-        drop = FALSE
-      ]
-
-      X_test <- X[
-        ,
-        fold
-      ]
-
-      fit <- fit_theta_once(
-        X = X_train,
-        lambda1 = lambda1,
-        lambda2 = lambda2,
-        lambda3 = lambda3,
-        max_iter = max_iter,
-        tol = tol,
-        verbose = FALSE
-      )
-
-      scores[fold] <- ell_one_series(
-        X_test,
-        fit$mu,
-        fit$M,
-        fit$r2
-      )
-    }
-
-    cv_score <- mean(scores)
-    combinations$CV[i] <- cv_score
-
-    if (verbose) {
-      cat(
-        sprintf(
-          paste0(
-            "Combination %d/%d: ",
-            "lambda1=%.6g, ",
-            "lambda2=%.6g, ",
-            "lambda3=%.6g, ",
-            "CV=%.6f\n"
-          ),
-          i,
-          nrow(combinations),
-          lambda1,
-          lambda2,
-          lambda3,
-          cv_score
+        training_columns <- setdiff(
+          seq_len(J),
+          fold
         )
-      )
+
+        X_train <- X[
+          ,
+          training_columns,
+          drop = FALSE
+        ]
+
+        X_test <- X[
+          ,
+          fold
+        ]
+
+        fit <- fit_theta_once(
+          X = X_train,
+          lambda1 = lambda1,
+          lambda2 = lambda2,
+          lambda3 = lambda3,
+          max_iter = max_iter,
+          tol = tol,
+          verbose = FALSE
+        )
+
+        scores[fold] <- ell_one_series(
+          X_test,
+          fit$mu,
+          fit$M,
+          fit$r2
+        )
+      }
+
+      cv_score <- mean(scores)
+      if (is.na(cv_score)) stop("Prior CV produced a missing score.")
+      combinations$CV[i] <- cv_score
+      if (!is.null(checkpoint_file)) {
+        write_prior_checkpoint(checkpoint_file, checkpoint_key, combinations$CV)
+      }
+
+      if (verbose) {
+        cat(
+          sprintf(
+            paste0(
+              "Combination %d/%d: ",
+              "lambda1=%.6g, ",
+              "lambda2=%.6g, ",
+              "lambda3=%.6g, ",
+              "CV=%.6f\n"
+            ),
+            i,
+            nrow(combinations),
+            lambda1,
+            lambda2,
+            lambda3,
+            cv_score
+          )
+        )
+      }
+
+    } else {
+      cv_score <- combinations$CV[i]
     }
 
     if (cv_score < best$score) {
@@ -964,7 +1034,9 @@ fit_LME_fusedridge <- function(
     lambda3_grid,
     max_iter,
     tol,
-    verbose = FALSE) {
+    verbose = FALSE,
+    checkpoint_file = NULL,
+    checkpoint_key = NULL) {
 
   stopifnot(
     is.matrix(X),
@@ -978,7 +1050,9 @@ fit_LME_fusedridge <- function(
     lambda3_grid = lambda3_grid,
     max_iter = max_iter,
     tol = tol,
-    verbose = verbose
+    verbose = verbose,
+    checkpoint_file = checkpoint_file,
+    checkpoint_key = checkpoint_key
   )
 
   best <- cv_result$best
@@ -1214,25 +1288,67 @@ estimate_city <- function(
     city_name = city_name
   )
 
-  penalized_fit <- fit_LME_fusedridge(
-    X = X,
-    lambda1_grid = lambda1_grid,
-    lambda2_grid = lambda2_grid,
-    lambda3_grid = lambda3_grid,
-    max_iter = max_iter,
-    tol = tol,
-    verbose = verbose
+  checkpoint_dir <- file.path(output_dir, "Checkpoints", city_code)
+  checkpoint_key <- prior_checkpoint_key(X)
+  cv_checkpoint <- file.path(checkpoint_dir, "cv.rds")
+  city_checkpoint <- file.path(checkpoint_dir, "city.rds")
+  valid_fit <- function(fit) {
+    is.list(fit) &&
+      length(fit$M) == nrow(X) - 1L &&
+      length(fit$mu) == nrow(X) &&
+      length(fit$r2) == nrow(X) &&
+      all(is.finite(c(fit$M, fit$mu, fit$r2)))
+  }
+  saved_city <- read_prior_checkpoint(
+    city_checkpoint, checkpoint_key,
+    function(x) {
+      is.list(x) && is.list(x$penalized) &&
+        valid_fit(x$penalized$theta) && valid_fit(x$unpenalized) &&
+        length(x$penalized$lambdas) == 3L &&
+        all(is.finite(x$penalized$lambdas)) &&
+        length(x$penalized$CV) == 1L &&
+        !is.na(x$penalized$CV) &&
+        is.list(x$penalized$optimization) &&
+        is.data.frame(x$penalized$cv_table) &&
+        nrow(x$penalized$cv_table) ==
+          length(lambda1_grid) * length(lambda2_grid) * length(lambda3_grid) &&
+        !anyNA(x$penalized$cv_table$CV)
+    }
   )
+  if (!is.null(saved_city)) {
+    message("Reusing completed prior checkpoint for ", city_name, ".")
+    penalized_fit <- saved_city$penalized
+    unpenalized_fit <- saved_city$unpenalized
+  } else {
+    penalized_fit <- fit_LME_fusedridge(
+      X = X,
+      lambda1_grid = lambda1_grid,
+      lambda2_grid = lambda2_grid,
+      lambda3_grid = lambda3_grid,
+      max_iter = max_iter,
+      tol = tol,
+      verbose = verbose,
+      checkpoint_file = cv_checkpoint,
+      checkpoint_key = checkpoint_key
+    )
 
-  unpenalized_fit <- fit_theta_once(
-    X = X,
-    lambda1 = 0,
-    lambda2 = 0,
-    lambda3 = 0,
-    max_iter = max_iter,
-    tol = tol,
-    verbose = FALSE
-  )
+    unpenalized_fit <- fit_theta_once(
+      X = X,
+      lambda1 = 0,
+      lambda2 = 0,
+      lambda3 = 0,
+      max_iter = max_iter,
+      tol = tol,
+      verbose = FALSE
+    )
+
+    # Persist both fits before writing CSVs. If interrupted during output
+    # generation, the next run can regenerate the CSVs without fitting.
+    write_prior_checkpoint(
+      city_checkpoint, checkpoint_key,
+      list(penalized = penalized_fit, unpenalized = unpenalized_fit)
+    )
+  }
 
   mt_table <- make_parameter_table(
     years = analysis_years[
