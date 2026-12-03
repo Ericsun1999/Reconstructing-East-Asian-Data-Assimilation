@@ -1,9 +1,8 @@
 # Supporting analyses (optional)
 
-This directory preserves **method checks, validation diagnostics, and
-exploratory analyses** that are scientifically useful but are **not
+This directory preserves **method checks and validation diagnostics** that are scientifically useful but are **not
 required** to regenerate the main manuscript figures, supplementary
-figures, or manuscript tables. The five scripts here are not executed
+figures, or manuscript tables. The three scripts here are not executed
 by the standard `run_all.R --all` workflow.
 
 **Important:** The five-block estimator
@@ -52,28 +51,6 @@ prepared `inferred-zero` site-year data. These checks are optional.
 Any alternative measurement-projection CV experiments should be
 run separately and not substituted into the main reconstruction.
 
-## Exploratory and convenience studies
-
-| File | Purpose |
-|---|---|
-| `kriging_city_only.R` | Quickly estimates only the Beijing, Shanghai and Hong Kong kriging series for a preliminary check; does not replace full spatial kriging |
-| `precip_temperature_joint_distribution.R` | Studies observed temperature-index frequencies alongside preliminary precipitation-event categories; does not impute temperature observations |
-
-Run separately if needed:
-
-```bash
-# From the repository root, with standalone analysis inputs available:
-Rscript --vanilla Code/SupportingAnalyses/precip_temperature_joint_distribution.R
-
-# From a completed original or inferred-zero project workspace:
-cd Output/Reconstructions/inferred-zero
-Rscript --vanilla Code/SupportingAnalyses/kriging_city_only.R
-```
-
-The city-only kriging utility writes ordinary generated REACHES paths.
-Do not use its partial grid products in the complete spatial
-reproduction; that requires `Code/Get_tempe_all_data.R`.
-
 ## What belongs to the primary reproduction
 
 - `Code/DataPreparation/prepare_precipitation_augmented_reaches.R`
@@ -83,8 +60,8 @@ reproduction; that requires `Code/Get_tempe_all_data.R`.
   `Code/Analysis/interval_compatibility.R` generate manuscript
   table/validation products.
 - `Code/Analysis/snapshot_augmentation_reconstruction.R` and
-  `Code/Analysis/compare_augmentation_reconstructions.R` archive and
-  compare the two completed versions.
+  `Code/Supplementary/FigureS6-8.R` archive and compare the two
+  completed versions.
 - `Code/cv_observation_variance.R` estimates the required
   Original-input observation variance automatically during full
   manuscript reproduction.

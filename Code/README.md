@@ -42,9 +42,11 @@ Code/
 │   ├── prepare_lme_annual.R
 │   ├── prepare_worldclim_bias_correction.R
 │   └── prepare_precipitation_augmented_reaches.R
-├── SupportingAnalyses/            Optional diagnostics and exploration
+├── SupportingAnalyses/            Optional numerical and input validation
 │   ├── README.md                  Explanations and optional commands
-│   └── (five supporting .R scripts)
+│   ├── validate_observation_variance_cv.R
+│   ├── test_observation_variance.R
+│   └── diagnose_precipitation_augmentation.R
 ├── Workflow/
 │   └── run_single_version.R       Internal worker called by run_all.R
 ├── Supplementary/                 Supplementary figure scripts (S1–S3, S6–S9)
@@ -58,9 +60,9 @@ Code/
 └── prepare_calibration.R
 ```
 
-All commands below are run from the repository root. The five
-SupportingAnalyses scripts are optional diagnostics or exploratory
-methods and are not required by the full reproduction; see
+All commands below are run from the repository root. The three
+SupportingAnalyses scripts are optional validation and diagnostics
+and are not required by the full reproduction; see
 [their documentation](SupportingAnalyses/README.md). The Original-input
 observation-variance CV estimator is a required upstream step and is
 called automatically from the root `run_all.R`.
@@ -429,10 +431,9 @@ The default reproducibility workflow does not require the original large NetCDF 
 
 ### Supporting documentary-data diagnostics (optional)
 
-The exploratory precipitation-event analysis and the independent
-inferred-zero provenance check are kept in
+The independent inferred-zero provenance check is documented in
 [SupportingAnalyses/README.md](SupportingAnalyses/README.md).
-They do not enter the main manuscript figure-generation pipeline.
+It does not enter the main manuscript figure-generation pipeline.
 
 ### Preparing the documentary temperature input
 
@@ -543,8 +544,6 @@ REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
 
 The controller automatically calls the four necessary
 `Code/Analysis/` scripts and compares the two versions.
-For optional city-only quick checks, see
-[SupportingAnalyses/README.md](SupportingAnalyses/README.md).
 
 ### `prepare_calibration.R`
 

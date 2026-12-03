@@ -42,7 +42,7 @@ The workflow generates Figures 2–10 in the main manuscript, Figures S1–S9 in
 The `Output/` directory is generated locally by the workflow and is excluded from version control. It does not need to exist before the analysis is run.
 
 Detailed descriptions of the main reproduction scripts are in
-[Code/README.md](Code/README.md). Optional numerical validation, quick checks, and exploratory programs
+[Code/README.md](Code/README.md). Optional numerical validation and input diagnostics
 are documented separately in
 [Code/SupportingAnalyses/README.md](Code/SupportingAnalyses/README.md).
 The **required** Original-input five-block measurement-variance CV
