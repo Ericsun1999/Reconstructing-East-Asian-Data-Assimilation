@@ -7,6 +7,9 @@ legacy_arguments <- commandArgs(trailingOnly = TRUE)
 if (any(grepl("^--only=", legacy_arguments)) ||
     "--clean" %in% legacy_arguments ||
     "--skip-shared" %in% legacy_arguments) {
+  if ("--reuse-prior" %in% legacy_arguments) {
+    stop("--reuse-prior is only supported by the full two-version controller.")
+  }
   source(here::here("Code", "Workflow", "run_single_version.R"),
          local = FALSE)
   quit(save = "no", status = 0L)
@@ -32,6 +35,7 @@ if (any(grepl("^--only=", legacy_arguments)) ||
 #   Rscript --vanilla run_all.R --variant=original
 #   Rscript --vanilla run_all.R --compare-only
 #   Rscript --vanilla run_all.R --all --u=0
+#   Rscript --vanilla run_all.R --all --reuse-prior
 #
 # In full mode, u is estimated from Original-only blocked CV, automatically
 # after the shared LME/prior preparation. Smoke mode uses u=0 by default
@@ -44,7 +48,7 @@ if (any(grepl("^--only=", legacy_arguments)) ||
 
 arguments <- commandArgs(trailingOnly = TRUE)
 choices <- c("--all", "--prepare-shared", "--compare-only",
-             "--rebuild-shared")
+             "--rebuild-shared", "--reuse-prior")
 variant_arg <- grep("^--variant=", arguments, value = TRUE)
 u_arg <- grep("^--u=", arguments, value = TRUE)
 unknown <- arguments[
@@ -91,6 +95,13 @@ if (!nzchar(rscript)) stop("Rscript was not found on PATH.")
 reproduction_mode <- Sys.getenv("REPRODUCTION_MODE", unset = "full")
 if (!reproduction_mode %in% c("full", "smoke")) {
   stop("REPRODUCTION_MODE must be full or smoke.")
+}
+reuse_prior <- "--reuse-prior" %in% arguments
+if (reuse_prior && (!actions["all"] ||
+                    reproduction_mode != "full" ||
+                    "--rebuild-shared" %in% arguments ||
+                    length(u_arg))) {
+  stop("--reuse-prior requires a full --all run without --rebuild-shared or --u.")
 }
 # Check the additional figure-rendering dependencies before starting a full run.
 if (actions["all"]) {
@@ -296,7 +307,128 @@ run_script_in_workspace <- function(workspace, script, args) {
   invisible(NULL)
 }
 
-prepare_shared <- function(rebuild = FALSE) {
+# The December data cleanup changed only the Prior input-selection block.
+# Recognize the exact audited versions, not arbitrary changed source code.
+prior_revision_md5 <- function(revision) {
+  git <- Sys.which("git")
+  if (!nzchar(git)) stop("Git is required to verify a historical Prior.R.")
+  tmp <- tempfile()
+  on.exit(unlink(tmp), add = TRUE)
+  status <- system2(
+    git,
+    args = c("-C", shQuote(repository_root), "show",
+             shQuote(paste0(revision, ":Code/Prior.R"))),
+    stdout = tmp, stderr = ""
+  )
+  if (!identical(as.integer(status), 0L) || !file.exists(tmp)) {
+    stop("Cannot verify the historical Prior.R revision: ", revision,
+         ". Fetch the repository history before retrying.")
+  }
+  unname(tools::md5sum(tmp))
+}
+
+validate_prior_reuse <- function(previous, current, present) {
+  actual_md5 <- unname(tools::md5sum(file.path(common_root, common_outputs)))
+  if (!present || !is.list(previous) ||
+      !is.list(previous$fingerprint) ||
+      !identical(previous$output_md5, actual_md5)) {
+    stop("--reuse-prior requires a completed shared manifest and unchanged ",
+         "shared LME/prior outputs. Finish the previous full run first.")
+  }
+  old <- previous$fingerprint
+  if (!identical(old$paths, current$paths) ||
+      length(old$inputs) != length(current$inputs) ||
+      !identical(old$inputs[-1L], current$inputs[-1L])) {
+    stop("The shared input files or preparation code changed; ",
+         "cannot reuse the previous Prior.")
+  }
+  source_md5 <- if (is.list(previous$prior_reuse)) {
+    previous$prior_reuse$source_script_md5
+  } else {
+    old$inputs[1L]
+  }
+  if (length(source_md5) != 1L || is.na(source_md5)) {
+    stop("Missing original Prior source fingerprint.")
+  }
+  if (!identical(source_md5, current$inputs[1L])) {
+    # Exact audited scripts: before checkpoints, with checkpoints, and
+    # after the input-only cleanup. Their full-grid numerical fits agree
+    # in implementation; the changes concern caching and input selection.
+    approved_before <- c(
+      prior_revision_md5("286b85e060d5656edd16229610b0b6beb4dcd008"),
+      prior_revision_md5("9cd9f842489fdfba84c4ec2a84ce074e140ac92a")
+    )
+    approved_after <- prior_revision_md5(
+      "bc3591276859fae963177ed464d9d24c92a8bab7"
+    )
+    if (!source_md5 %in% approved_before ||
+        !identical(current$inputs[1L], approved_after)) {
+      stop("Prior.R differs from the audited input-only cleanup; ",
+           "a fresh Prior fit is required.")
+    }
+  }
+
+  prior_dir <- file.path(common_root, "Prior")
+  summary_file <- file.path(prior_dir, "prior_best_lambdas.csv")
+  if (!file.exists(summary_file)) stop("Missing completed Prior summary.")
+  summary <- read.csv(summary_file, stringsAsFactors = FALSE)
+  if (!all(c("city", "lambda1", "lambda2", "lambda3", "CV") %in%
+           names(summary)) || nrow(summary) != 3L ||
+      !setequal(summary$city, c("HongKong", "Shanghai", "Beijing")) ||
+      !all(is.finite(as.matrix(summary[c("lambda1", "lambda2", "lambda3", "CV")])))) {
+    stop("Invalid completed Prior summary.")
+  }
+  # A shared manifest alone cannot distinguish a full run from smoke mode.
+  # Require the saved full-grid city fits, or a log proving all 343
+  # combinations finished for each of the three cities.
+  full_grid <- 10^seq(0, 3, length.out = 7)
+  complete_city <- function(code) {
+    path <- file.path(prior_dir, "Checkpoints", code, "city.rds")
+    saved <- tryCatch(readRDS(path), error = function(e) NULL)
+    if (!is.list(saved) || !is.list(saved$key)) return(FALSE)
+    k <- saved$key
+    table <- saved$value$penalized$cv_table
+    identical(k$mode, "full") &&
+      identical(k$script_md5, source_md5) &&
+      identical(k$lambda1, full_grid) &&
+      identical(k$lambda2, full_grid) &&
+      identical(k$lambda3, full_grid) &&
+      is.data.frame(table) && nrow(table) == 343L &&
+      "CV" %in% names(table) && all(is.finite(table$CV))
+  }
+  evidence <- "full city checkpoints"
+  if (!all(vapply(c("H", "S", "B"), complete_city, logical(1)))) {
+    logs <- list.files(
+      file.path(reconstruction_root, "shared", "Output", "Logs"),
+      pattern = "_prior\\.log$", full.names = TRUE
+    )
+    log_lines <- if (length(logs) == 1L) {
+      readLines(logs, warn = FALSE)
+    } else character()
+    if (sum(grepl("Combination 343/343:", log_lines, fixed = TRUE)) != 3L ||
+        !any(grepl("Prior estimation completed for Hong Kong, Shanghai, and Beijing.",
+                   log_lines, fixed = TRUE))) {
+      stop("Cannot verify a completed full-grid Prior; ",
+           "smoke or incomplete results cannot be reused.")
+    }
+    evidence <- "completed full-grid Prior log"
+  }
+
+  list(source_script_md5 = source_md5,
+       original_completed_at = if (is.list(previous$prior_reuse)) {
+         previous$prior_reuse$original_completed_at
+       } else previous$created,
+       verified_at = Sys.time(),
+       full_grid_evidence = evidence,
+       previous_manifest_md5 = unname(tools::md5sum(common_manifest)),
+       prior_output_md5 = actual_md5[startsWith(common_outputs, "Prior/")],
+       corrected_city_input_md5 = actual_md5[match(
+         file.path("LME", "WorldClim_Corrected", "lme_city3_annual_1368_1911.csv"),
+         common_outputs
+       )])
+}
+
+prepare_shared <- function(rebuild = FALSE, reuse_prior = FALSE) {
   present <- all(file.exists(file.path(common_root, common_outputs)))
   previous <- if (file.exists(common_manifest)) {
     readRDS(common_manifest)
@@ -313,20 +445,46 @@ prepare_shared <- function(rebuild = FALSE) {
         file.path(common_root, common_outputs)
       ))
     )
-  if (matching && !rebuild) {
+  reuse_record <- if (reuse_prior) {
+    validate_prior_reuse(previous, current, present)
+  } else NULL
+  if (matching && !rebuild && !reuse_prior) {
     message("Reusing the verified independent LME and prior (once).")
     return(invisible(NULL))
   }
   # Without a completed manifest, a previous run may have stopped during
   # preparation or immediately after writing the last city outputs.
   # Re-enter preparation; Prior.R validates its own checkpoints before reuse.
-  if (present && !rebuild && file.exists(common_manifest)) {
+  if (present && !rebuild && !reuse_prior && file.exists(common_manifest)) {
     stop("Existing shared LME/prior outputs do not match the ",
          "current input and code fingerprint. Use --rebuild-shared ",
          "deliberately, then rerun BOTH documentary-input versions.")
   }
 
   workspace <- prepare_workspace("shared")
+  # Keep the previous LME directory intact until regenerated station
+  # input has been compared byte-for-byte. Restore it if preparation fails.
+  lme_backup <- NULL
+  committed <- FALSE
+  if (reuse_prior) {
+    lme_dir <- file.path(common_root, "LME")
+    if (is_link(lme_dir) || is_link(file.path(common_root, "Prior"))) {
+      stop("Unexpected linked shared LME/Prior directory.")
+    }
+    lme_backup <- tempfile(pattern = "LME-before-reuse-", tmpdir = workspace)
+    if (!file.rename(lme_dir, lme_backup)) {
+      stop("Could not preserve the previous LME output directory.")
+    }
+    on.exit({
+      if (!committed && dir.exists(lme_backup)) {
+        if (dir.exists(lme_dir)) unlink(lme_dir, recursive = TRUE)
+        if (!file.rename(lme_backup, lme_dir)) {
+          warning("Could not restore LME; original is retained at ", lme_backup)
+        }
+      }
+    }, add = TRUE)
+    message("Preserving verified Prior from the previous full run.")
+  }
   if (rebuild) {
     for (part in c("LME", "Prior")) {
       old <- file.path(common_root, part)
@@ -344,7 +502,10 @@ prepare_shared <- function(rebuild = FALSE) {
     REACHES_EXTRA_VARIANCE_FIXED = "",
     REACHES_EXTRA_VARIANCE_FILE = ""
   )
-  for (step in c("prepare_lme", "correct_lme_city", "prior")) {
+  steps <- if (reuse_prior) c("prepare_lme", "correct_lme_city") else {
+    c("prepare_lme", "correct_lme_city", "prior")
+  }
+  for (step in steps) {
     message("\nShared preparation: ", step)
     run_in_workspace(workspace, paste0("--only=", step))
   }
@@ -355,12 +516,33 @@ prepare_shared <- function(rebuild = FALSE) {
     stop("Shared LME/prior preparation was incomplete:\n",
          paste(missing, collapse = "\n"))
   }
+  if (reuse_prior) {
+    city_file <- file.path(common_root, "LME", "WorldClim_Corrected",
+                           "lme_city3_annual_1368_1911.csv")
+    if (!identical(unname(tools::md5sum(city_file)),
+                   reuse_record$corrected_city_input_md5) ||
+        !identical(unname(tools::md5sum(file.path(
+          common_root, common_outputs[startsWith(common_outputs, "Prior/")]
+        ))), reuse_record$prior_output_md5)) {
+      stop("Regenerated station input or preserved Prior differs from the ",
+           "previous verified run. A new Prior fit is required.")
+    }
+    # Archive the actual previous manifest instead of implying that the
+    # expensive fit was repeated under the current source revision.
+    audit_file <- tempfile(pattern = "prior-source-manifest-",
+                           tmpdir = workspace, fileext = ".rds")
+    if (!file.copy(common_manifest, audit_file)) {
+      stop("Could not archive the previous shared manifest.")
+    }
+    reuse_record$source_manifest_file <- basename(audit_file)
+  }
   manifest_tmp <- tempfile(pattern = ".shared-manifest-",
                            tmpdir = dirname(common_manifest))
   on.exit(unlink(manifest_tmp), add = TRUE)
   saveRDS(
     list(fingerprint = current,
          created = Sys.time(),
+         prior_reuse = reuse_record,
          output_md5 = unname(tools::md5sum(
            file.path(common_root, common_outputs)
          ))),
@@ -369,7 +551,13 @@ prepare_shared <- function(rebuild = FALSE) {
   if (!file.rename(manifest_tmp, common_manifest)) {
     stop("Could not finalize shared manifest: ", common_manifest)
   }
-  message("Shared prior has been generated ONCE.")
+  committed <- TRUE
+  if (reuse_prior) {
+    unlink(lme_backup, recursive = TRUE)
+    message("LME preparation repeated; verified full Prior retained.")
+  } else {
+    message("Shared prior has been generated ONCE.")
+  }
   invisible(NULL)
 }
 
@@ -677,7 +865,16 @@ build_figure_s9 <- function() {
 if (actions["compare_only"]) {
   compare_versions()
 } else {
-  prepare_shared(rebuild = "--rebuild-shared" %in% arguments)
+  prepare_shared(rebuild = "--rebuild-shared" %in% arguments,
+                 reuse_prior = reuse_prior)
+  if (reuse_prior) {
+    # A fresh CV must also refit all five training covariances, not merely
+    # refresh selected_u.csv using cached fold fits.
+    original_workspace <- prepare_workspace("original")
+    clear_generated_contents(file.path(
+      original_workspace, "Output", "Intermediate", "ObservationVariance"
+    ))
+  }
   if (actions["all"] || actions["variant"]) resolve_variance()
   if (actions["all"]) {
     # Clear both variants before rebuilding either, so failed reruns do

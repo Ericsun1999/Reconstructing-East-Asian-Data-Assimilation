@@ -479,6 +479,31 @@ root-level `Output/Logs/` paths.
 
 Generated figures and numerical results should be checked against the corresponding items in the final manuscript before creating a versioned release.
 
+
+### Repeat the full workflow while retaining a verified Prior
+
+After a completed full run, an explicit rerun can retain the expensive
+three-city Prior fit while regenerating LME preparation, WorldClim
+correction, blocked observation-variance CV (including all training
+covariances), both reconstructions, comparisons and figures:
+
+```bash
+REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --reuse-prior
+```
+
+Use the same clone and completed shared workspace; do not combine this
+with `--rebuild-shared` or `--u`. The option verifies the existing shared
+manifest, all recorded output hashes, full-grid evidence, unchanged
+dependencies and the exact audited checkpoint/input-selection Prior.R
+changes (if the script changed). The regenerated corrected station input must be
+byte-identical before the previous Prior can be retained. The new
+shared manifest records the original Prior source, completion time and
+reuse evidence; the previous manifest is archived. A missing or
+incompatible prior is an error, not permission to bypass checks.
+Figure S9 is redrawn from its archived reliability bins, as in a normal
+`--all` run. This is a repeat verification, not a clean run of every
+estimation step.
+
 ## Reproducibility Status
 
 The archived `reproducibility_records/run_manifest.csv` documents a
