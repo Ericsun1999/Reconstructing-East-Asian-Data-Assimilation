@@ -92,10 +92,10 @@ Rscript -e 'renv::restore(prompt = FALSE)'
 Install the additional Python dependencies for Figure S9 from the repository root:
 
 ```bash
-python3 -m pip install -r Code/FigureS9/requirements.txt
+python3 -m pip install -r Code/Supplementary/FigureS9/requirements.txt
 ```
 
-Figure S9 also requires pdfLaTeX with the standalone, TikZ and Latin Modern packages. See [Code/FigureS9/README.md](Code/FigureS9/README.md).
+Figure S9 also requires pdfLaTeX with the standalone, TikZ and Latin Modern packages. See [Code/Supplementary/FigureS9/README.md](Code/Supplementary/FigureS9/README.md).
 
 The root `.Rprofile` activates the local `renv` environment for interactive R sessions started from the repository root.
 
@@ -422,14 +422,14 @@ Figure 6 selects the number of functional clusters **K** by BIC separately for e
 ### Figure S9: Reliability of held-out documentary reports
 
 The original Python/TikZ sources and their instructions are in
-[`Code/FigureS9/`](Code/FigureS9/README.md). The archived bin summaries
+[`Code/Supplementary/FigureS9/`](Code/Supplementary/FigureS9/README.md). The archived bin summaries
 are stored in `Result/original/Validation/reliability_bins.csv`. They pool
 15,411 report evaluations from the 30 temperature-only splits.
 
 To redraw the supplied reference PDF from the archived bins:
 
 ```bash
-python3 Code/FigureS9/build_figure.py
+python3 Code/Supplementary/FigureS9/build_figure.py
 ```
 
 This writes `Figure/FigureS9.pdf`. The root `run_all.R --all` instead
@@ -441,7 +441,7 @@ To reconstruct the probabilities and bin summaries from the recorded
 temperature data and archived split-specific fitted covariance parameters:
 
 ```bash
-OPENBLAS_NUM_THREADS=1 python3 Code/FigureS9/build_figure.py --recompute
+OPENBLAS_NUM_THREADS=1 python3 Code/Supplementary/FigureS9/build_figure.py --recompute
 ```
 
 ## City-Specific Spatial Locations

@@ -24,7 +24,7 @@ def archived_bins(path):
 
 
 def main():
-    repository_root = Path(__file__).resolve().parents[2]
+    repository_root = Path(__file__).resolve().parents[3]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, default=repository_root,
                         help="Study repository root (default: inferred from this script's location)")

@@ -45,11 +45,11 @@ Code/
 ├── SupportingAnalyses/            Optional diagnostics and exploration
 │   ├── README.md                  Explanations and optional commands
 │   └── (five supporting .R scripts)
-├── FigureS9/                      Python/TikZ reliability diagram and dependencies
 ├── Workflow/
 │   └── run_single_version.R       Internal worker called by run_all.R
-├── Supplementary/                 Supplementary figures S1–S3, S6–S8 scripts
-│   └── FigureS6-8.R              Generate S6–S8 and paired-comparison CSVs
+├── Supplementary/                 Supplementary figure scripts (S1–S3, S6–S9)
+│   ├── FigureS6-8.R              Generate S6–S8 and paired-comparison CSVs
+│   └── FigureS9/                 Python/TikZ reliability diagram and dependencies
 ├── Figure2.R ... Figure10.R        Main figure scripts
 ├── Figure9d.R                     Measurement variance helper definitions
 ├── cv_observation_variance.R      Required Original-input blocked-CV estimator
@@ -87,7 +87,7 @@ bias correction and `Prior.R` **once**. Both documentary-input
 workspaces then reuse the exact same prepared LME and prior files
 while separately recalibrating REACHES, recomputing complete spatial
 kriging, and regenerating Figures 2–10, Supplementary Figures S1–S5,
-associated tables, diagnostics and Kalman posteriors. The controller then produces Figures S6–S8 and redraws Figure S9 from the archived temperature-only reliability bins. See [FigureS9/README.md](FigureS9/README.md) for Python/pdfLaTeX dependencies and the independent recomputation option.
+associated tables, diagnostics and Kalman posteriors. The controller then produces Figures S6–S8 and redraws Figure S9 from the archived temperature-only reliability bins. See [Supplementary/FigureS9/README.md](Supplementary/FigureS9/README.md) for Python/pdfLaTeX dependencies and the independent recomputation option.
 
 Outputs are **physically separate, including intermediate data**:
 
