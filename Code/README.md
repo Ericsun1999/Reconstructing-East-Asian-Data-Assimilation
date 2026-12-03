@@ -946,11 +946,11 @@ Output/Figure10/Figure10a.png
 Output/Figure10/Figure10b.png
 Output/Figure10/Figure10c.png
 Output/Figure10/Figure10_metrics.csv
-Output/Figure10/Figure10_reviewer_city_metrics.csv
-Output/Figure10/Figure10_reviewer_city_95pct.csv
-Output/Figure10/Figure10_reviewer_shared_years.csv
-Output/Figure10/Figure10_reviewer_shared_year_metrics.csv
-Output/Figure10/Figure10_reviewer_shared_year_95pct.csv
+Output/Figure10/Figure10_city_metrics.csv
+Output/Figure10/Figure10_city_95pct.csv
+Output/Figure10/Figure10_shared_years.csv
+Output/Figure10/Figure10_shared_year_metrics.csv
+Output/Figure10/Figure10_shared_year_95pct.csv
 ```
 
 The script compares the city-specific reconstructed temperatures with the GHCN instrumental records and reports:
@@ -961,7 +961,7 @@ The script compares the city-specific reconstructed temperatures with the GHCN i
 - anomaly correlation; and
 - anomaly root mean-square error.
 
-The additional reviewer tables compare Assimilated, REACHES, LME,
+The additional validation tables compare Assimilated, REACHES, LME,
 and **prior-only** (the REACHES-independent unconditional state mean
 `prior_mean`) on identical GHCN years. City tables use four-product
 common years within each city; shared-year tables further restrict to

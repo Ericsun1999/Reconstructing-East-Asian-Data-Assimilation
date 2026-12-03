@@ -486,8 +486,8 @@ prepare_common_comparison_data <- function(
     by = "year"
   )
 
-  # The reviewer requested comparisons at identical years.
-  # Therefore, retain only the intersection where all four
+  # For comparisons at identical years, retain only the
+  # intersection where all four
   # absolute-temperature series are finite.
   common_data <- joined_data %>%
     filter(
@@ -810,7 +810,7 @@ names(
   city_config
 )
 
-# Retain exact annual comparisons for the additional reviewer tables.
+# Retain exact annual comparisons for the additional validation tables.
 common_year_tables <- setNames(
   vector("list", length(city_config)), names(city_config)
 )
@@ -956,14 +956,14 @@ readr::write_csv(
 )
 
 # ------------------------------------------------------------
-# 7. Reviewer validation summary: four products and state intervals
+# 7. Validation summary: four products and state intervals
 # ------------------------------------------------------------
 
 # The "prior-only" mean is the unconditional state mean prior_mean
 # from Figure9d.R, not dynamic_prior_prediction (which already uses
 # previous REACHES updates). The 95% interval is the conditional
 # *latent-state* interval, not a GHCN predictive interval.
-reviewer_metrics <- function(data, scope) {
+validation_metrics <- function(data, scope) {
   if (nrow(data) < 2L) return(NULL)
   products <- c(
     "Assimilated" = "Assimilated",
@@ -987,7 +987,7 @@ reviewer_metrics <- function(data, scope) {
   }))
 }
 
-reviewer_coverage <- function(data, scope) {
+validation_coverage <- function(data, scope) {
   if (nrow(data) < 1L) return(NULL)
   half_width <- stats::qnorm(0.975) *
     sqrt(data$Conditional_variance)
@@ -1007,12 +1007,12 @@ reviewer_coverage <- function(data, scope) {
   )
 }
 
-complete_reviewer_rows <- function(data, city_name) {
+complete_validation_rows <- function(data, city_name) {
   missing_columns <- setdiff(
     c("Prior_only", "Conditional_variance"), names(data)
   )
   if (length(missing_columns) > 0L) {
-    stop("Missing reviewer metrics for ", city_name,
+    stop("Missing validation inputs for ", city_name,
          ": ", paste(missing_columns, collapse = ", "))
   }
   data %>%
@@ -1024,64 +1024,64 @@ complete_reviewer_rows <- function(data, city_name) {
     mutate(city = city_name)
 }
 
-reviewer_by_city <- Map(
-  complete_reviewer_rows,
+validation_by_city <- Map(
+  complete_validation_rows,
   common_year_tables, names(common_year_tables)
 )
-if (any(vapply(reviewer_by_city, nrow, integer(1L)) < 2L)) {
+if (any(vapply(validation_by_city, nrow, integer(1L)) < 2L)) {
   warning(
     "Some city data lack prior_mean or smoothed_variance. ",
     "Recreate all city assimilation files with Code/Figure9d.R ",
-    "before producing the reviewer validation summaries."
+    "before producing the validation summaries."
   )
 } else {
   # Within each city, all four products use exactly the same years.
   city_metrics <- dplyr::bind_rows(
-    Map(function(z, city) reviewer_metrics(z, "matched_within_city"),
-        reviewer_by_city, names(reviewer_by_city))
+    Map(function(z, city) validation_metrics(z, "matched_within_city"),
+        validation_by_city, names(validation_by_city))
   )
   city_coverage <- dplyr::bind_rows(
-    Map(function(z, city) reviewer_coverage(z, "matched_within_city"),
-        reviewer_by_city, names(reviewer_by_city))
+    Map(function(z, city) validation_coverage(z, "matched_within_city"),
+        validation_by_city, names(validation_by_city))
   )
   readr::write_csv(
     city_metrics,
-    file.path(output_dir, "Figure10_reviewer_city_metrics.csv")
+    file.path(output_dir, "Figure10_city_metrics.csv")
   )
   readr::write_csv(
     city_coverage,
-    file.path(output_dir, "Figure10_reviewer_city_95pct.csv")
+    file.path(output_dir, "Figure10_city_95pct.csv")
   )
 
   # Also enforce the same calendar years across Beijing, Shanghai,
   # and Hong Kong, when at least two such years are available.
   shared_years <- sort(Reduce(
-    intersect, lapply(reviewer_by_city, function(z) z$year)
+    intersect, lapply(validation_by_city, function(z) z$year)
   ))
   readr::write_csv(
     data.frame(year = shared_years),
-    file.path(output_dir, "Figure10_reviewer_shared_years.csv")
+    file.path(output_dir, "Figure10_shared_years.csv")
   )
   if (length(shared_years) >= 2L) {
     shared_by_city <- lapply(
-      reviewer_by_city,
+      validation_by_city,
       function(z) z %>% filter(year %in% shared_years)
     )
     shared_metrics <- dplyr::bind_rows(
       lapply(shared_by_city,
-             function(z) reviewer_metrics(z, "same_years_all_cities"))
+             function(z) validation_metrics(z, "same_years_all_cities"))
     )
     shared_coverage <- dplyr::bind_rows(
       lapply(shared_by_city,
-             function(z) reviewer_coverage(z, "same_years_all_cities"))
+             function(z) validation_coverage(z, "same_years_all_cities"))
     )
     readr::write_csv(
       shared_metrics,
-      file.path(output_dir, "Figure10_reviewer_shared_year_metrics.csv")
+      file.path(output_dir, "Figure10_shared_year_metrics.csv")
     )
     readr::write_csv(
       shared_coverage,
-      file.path(output_dir, "Figure10_reviewer_shared_year_95pct.csv")
+      file.path(output_dir, "Figure10_shared_year_95pct.csv")
     )
   } else {
     warning(
