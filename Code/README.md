@@ -34,10 +34,9 @@ Data/Get_data/README.md
 
 ```text
 Code/
-├── Analysis/                      Manuscript tables, validation and snapshots
+├── Analysis/                      Manuscript tables and validation
 │   ├── coverage_population_GAM.R
-│   ├── interval_compatibility.R
-│   └── snapshot_augmentation_reconstruction.R
+│   └── interval_compatibility.R
 ├── DataPreparation/               All source-data preparation
 │   ├── prepare_lme_annual.R
 │   ├── prepare_worldclim_bias_correction.R
@@ -48,7 +47,8 @@ Code/
 │   ├── test_observation_variance.R
 │   └── diagnose_precipitation_augmentation.R
 ├── Workflow/
-│   └── run_single_version.R       Internal worker called by run_all.R
+│   ├── run_single_version.R       Internal worker called by run_all.R
+│   └── snapshot_augmentation_reconstruction.R  Archive completed versions
 ├── Supplementary/                 Supplementary figure scripts (S1–S3, S6–S9)
 │   ├── FigureS6-8.R              Generate S6–S8 and paired-comparison CSVs
 │   └── FigureS9.py               Python/TikZ reliability diagram and optional recomputation
@@ -511,11 +511,13 @@ Output/Reconstructions/original/Output/Intermediate/ObservationVariance/original
 The fold summary lists the individual-record training and validation counts,
 training date ranges, held-out dates and scored city-years, held-out scores at
 u=0 and the pooled selected u, and the training-only covariance estimates.
-If CV has already completed, create the same summary without recomputing CV:
+If CV has already completed, regenerate the same summary from the saved
+`fold_covariance.csv`, `heldout_score_components.csv` and `selected_u.csv`
+without recomputing CV. Both modes use the same summary function:
 
 ```bash
 cd Output/Reconstructions/original
-Rscript --vanilla Code/Analysis/summarize_cv_variance.R
+Rscript --vanilla Code/cv_observation_variance.R --summary-only
 ```
 
 Both manuscript versions apply the same Original-input estimate to isolate
@@ -542,8 +544,9 @@ run only once.
 REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
 ```
 
-The controller automatically calls the four necessary
-`Code/Analysis/` scripts and compares the two versions.
+The controller runs the manuscript analyses, archives the completed versions
+with `Code/Workflow/snapshot_augmentation_reconstruction.R`, and compares
+them with `Code/Supplementary/FigureS6-8.R`.
 
 ### `prepare_calibration.R`
 

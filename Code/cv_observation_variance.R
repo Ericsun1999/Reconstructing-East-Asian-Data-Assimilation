@@ -12,6 +12,7 @@ here::i_am("Code/cv_observation_variance.R")
 #
 # Run from the repository root, after generating the LME/Prior inputs:
 # Rscript --vanilla Code/cv_observation_variance.R
+# Rscript --vanilla Code/cv_observation_variance.R --summary-only
 #
 # Results are isolated in Output/Intermediate/ObservationVariance/.
 # Nothing in the standard calibration, kriging, or assimilation output
@@ -20,10 +21,6 @@ here::i_am("Code/cv_observation_variance.R")
 library(here)
 library(readr)
 library(dplyr)
-library(tidyr)
-library(sp)
-library(np)
-library(ggplot2)
 
 # Import only the reusable Figure 9(d) mathematical definitions.
 # Do not source Figure9d.R: that would execute the full figure pipeline.
@@ -46,6 +43,144 @@ if (!setequal(found_figure9_helpers, required_figure9_helpers) ||
 for (expr in figure9_helpers) eval(expr, envir = .GlobalEnv)
 rm(figure9_expressions, figure9_helpers, found_figure9_helpers,
    required_figure9_helpers)
+
+# Use the same fold-summary schema for a full fit and a summary-only run.
+# The documentary-year counts come from the calibration inputs, not
+# the subset of held-out city-years that happen to have valid scores.
+write_cv_fold_summary <- function(covariance, scores, selection,
+                                  output_dir, input_mode) {
+  required_covariance <- c(
+    "fold", "holdout_start", "holdout_end", "n_train", "n_all",
+    "process_variance", "nugget_variance", "range_km"
+  )
+  required_scores <- c(
+    "fold", "year", "city", "predictive_residual",
+    "baseline_predictive_variance"
+  )
+  if (!all(required_covariance %in% names(covariance)) ||
+      !all(required_scores %in% names(scores)) ||
+      nrow(selection) != 1L || !"selected_u" %in% names(selection)) {
+    stop("The existing CV outputs are incomplete or incompatible.")
+  }
+  if (nrow(covariance) != 5L ||
+      !setequal(covariance$fold, paste0("fold_", 1:5)) ||
+      anyDuplicated(covariance$fold) ||
+      !setequal(unique(scores$fold), covariance$fold) ||
+      anyDuplicated(scores[c("year", "city")]) ||
+      any(!is.finite(scores$predictive_residual)) ||
+      any(!is.finite(scores$baseline_predictive_variance)) ||
+      any(scores$baseline_predictive_variance <= 0)) {
+    stop("The five-fold CV output contains missing, repeated or invalid scores.")
+  }
+  u <- as.numeric(selection$selected_u[1L])
+  if (length(u) != 1L || !is.finite(u) || u < 0) {
+    stop("The selected additional observation variance is invalid.")
+  }
+  if ("temperature_input_mode" %in% names(selection) &&
+      !identical(as.character(selection$temperature_input_mode[1L]),
+                 input_mode)) {
+    stop("The saved CV fit belongs to a different documentary input.")
+  }
+  if (any(!scores$year %in% 1368:1911) ||
+      anyNA(covariance[c("holdout_start", "holdout_end", "n_train", "n_all")]) ||
+      any(covariance$n_train < 0 | covariance$n_all <= covariance$n_train)) {
+    stop("Invalid historical years or documentary record counts.")
+  }
+
+  # Support older archived CV outputs without inventing documentary-year counts.
+  if (!"train_ranges" %in% names(covariance)) {
+    covariance$train_ranges <- vapply(seq_len(nrow(covariance)), function(i) {
+      a <- covariance$holdout_start[i]
+      b <- covariance$holdout_end[i]
+      ranges <- character()
+      if (a > 1368L) ranges <- c(ranges, paste0("1368-", a - 1L))
+      if (b < 1911L) ranges <- c(ranges, paste0(b + 1L, "-1911"))
+      paste(ranges, collapse = "; ")
+    }, character(1L))
+  }
+  if (!"n_heldout_records" %in% names(covariance)) {
+    covariance$n_heldout_records <- covariance$n_all - covariance$n_train
+  }
+  if (anyNA(covariance$n_heldout_records) ||
+      any(covariance$n_train + covariance$n_heldout_records != covariance$n_all)) {
+    stop("Training and validation records do not partition the input.")
+  }
+  for (name in c("n_training_document_years", "n_heldout_document_years")) {
+    if (!name %in% names(covariance)) {
+      covariance[[name]] <- NA_integer_
+      warning("Archived covariance table lacks ", name, "; reporting NA.")
+    }
+  }
+  columns <- c(
+    "fold", "train_ranges", "holdout_start", "holdout_end",
+    "n_train", "n_heldout_records", "n_training_document_years",
+    "n_heldout_document_years", "n_all", "process_variance",
+    "nugget_variance", "range_km"
+  )
+  covariance <- covariance[, columns, drop = FALSE]
+  covariance <- covariance[order(covariance$holdout_start), , drop = FALSE]
+
+  fold_audit <- dplyr::bind_rows(lapply(seq_len(nrow(covariance)), function(i) {
+    row <- covariance[i, , drop = FALSE]
+    fold_name <- as.character(row$fold)
+    z <- scores[scores$fold == fold_name, , drop = FALSE]
+    a <- row$holdout_start
+    b <- row$holdout_end
+    if (nrow(z) < 2L || a < 1368L || b > 1911L || a > b ||
+        any(z$year < a | z$year > b)) {
+      stop("Invalid training or validation partition for ", fold_name)
+    }
+    row %>%
+      mutate(
+        n_scored_heldout_city_years = nrow(z),
+        pooled_selected_u_celsius2 = u,
+        predictive_log_score_u0 = predictive_log_score(
+          z$predictive_residual, z$baseline_predictive_variance, 0
+        ),
+        predictive_log_score_selected_u = predictive_log_score(
+          z$predictive_residual, z$baseline_predictive_variance, u
+        )
+      )
+  }))
+  readr::write_csv(fold_audit, file.path(output_dir, "cv_fold_summary.csv"))
+  invisible(fold_audit)
+}
+
+# Regenerate the audit from an existing full CV fit without fitting any model.
+# Keep this branch ahead of source-data, LME/prior and calibration setup.
+arguments <- commandArgs(trailingOnly = TRUE)
+if ("--summary-only" %in% arguments) {
+  if (length(arguments) != 1L) stop("Use --summary-only without other arguments.")
+  input_mode <- Sys.getenv("REACHES_TEMPERATURE_INPUT", unset = "original")
+  if (!input_mode %in% c("original", "augmented")) {
+    stop("REACHES_TEMPERATURE_INPUT must be original or augmented.")
+  }
+  output_dir <- here::here(
+    "Output", "Intermediate", "ObservationVariance", input_mode
+  )
+  required_files <- file.path(
+    output_dir,
+    c("fold_covariance.csv", "heldout_score_components.csv", "selected_u.csv")
+  )
+  missing_files <- required_files[!file.exists(required_files)]
+  if (length(missing_files)) {
+    stop("Existing full CV files are missing: ",
+         paste(missing_files, collapse = "; "))
+  }
+  covariance <- readr::read_csv(required_files[1L], show_col_types = FALSE)
+  scores <- readr::read_csv(required_files[2L], show_col_types = FALSE)
+  selection <- readr::read_csv(required_files[3L], show_col_types = FALSE)
+  print(write_cv_fold_summary(covariance, scores, selection, output_dir,
+                              input_mode))
+  message("CV audit saved without refitting: ",
+          file.path(output_dir, "cv_fold_summary.csv"))
+  quit(save = "no", status = 0L)
+}
+
+library(tidyr)
+library(sp)
+library(np)
+library(ggplot2)
 
 years <- 1368:1911
 analysis_years <- years
@@ -675,32 +810,9 @@ if (is_partial_run) {
                    file.path(output_dir, "cv_score_by_city.csv"))
   readr::write_csv(selected, file.path(output_dir, "selected_u.csv"))
 
-  # Concise reviewer-facing per-fold audit. The same pooled u is used
-  # for both reconstruction versions; no separate u is fitted by fold.
-  fold_audit <- dplyr::bind_rows(lapply(seq_len(nrow(folds)), function(i) {
-    fold_name <- as.character(folds$fold[i])
-    z <- all_scores %>% filter(.data$fold == fold_name)
-    covariance <- covariance_table %>% filter(.data$fold == fold_name)
-    if (nrow(covariance) != 1L || nrow(z) < 2L) {
-      stop("Incomplete score or covariance audit: ", fold_name)
-    }
-    covariance %>%
-      mutate(
-        n_scored_heldout_city_years = nrow(z),
-        pooled_selected_u_celsius2 = u_opt,
-        predictive_log_score_u0 = predictive_log_score(
-          z$predictive_residual,
-          z$baseline_predictive_variance, 0
-        ),
-        predictive_log_score_selected_u = predictive_log_score(
-          z$predictive_residual,
-          z$baseline_predictive_variance, u_opt
-        )
-      )
-  }))
-  readr::write_csv(
-    fold_audit, file.path(output_dir, "cv_fold_summary.csv")
-  )
+  # One shared audit implementation for a full run and --summary-only.
+  write_cv_fold_summary(covariance_table, all_scores, selected, output_dir,
+                        input_mode)
 
   plot <- ggplot(cv_grid, aes(x = u, y = predictive_log_score)) +
     geom_line(linewidth = 0.7) +

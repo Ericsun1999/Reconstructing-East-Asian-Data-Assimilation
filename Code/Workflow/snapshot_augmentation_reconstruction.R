@@ -1,10 +1,10 @@
-here::i_am("Code/Analysis/snapshot_augmentation_reconstruction.R")
+here::i_am("Code/Workflow/snapshot_augmentation_reconstruction.R")
 
 # Archive a verified generated reconstruction BEFORE switching to the
 # other documentary input. No model is estimated or altered here.
 #
-# Rscript --vanilla Code/Analysis/snapshot_augmentation_reconstruction.R original city
-# Rscript --vanilla Code/Analysis/snapshot_augmentation_reconstruction.R augmented city
+# Rscript --vanilla Code/Workflow/snapshot_augmentation_reconstruction.R original city
+# Rscript --vanilla Code/Workflow/snapshot_augmentation_reconstruction.R augmented city
 # Replace city with grid only after the corresponding spatial assimilation
 # has completed; a grid snapshot also includes all city diagnostics.
 

@@ -59,7 +59,7 @@ run separately and not substituted into the main reconstruction.
 - `Code/Analysis/coverage_population_GAM.R` and
   `Code/Analysis/interval_compatibility.R` generate manuscript
   table/validation products.
-- `Code/Analysis/snapshot_augmentation_reconstruction.R` and
+- `Code/Workflow/snapshot_augmentation_reconstruction.R` and
   `Code/Supplementary/FigureS6-8.R` archive and compare the two
   completed versions.
 - `Code/cv_observation_variance.R` estimates the required

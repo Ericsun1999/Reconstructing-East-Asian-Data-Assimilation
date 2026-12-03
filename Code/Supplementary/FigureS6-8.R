@@ -4,7 +4,7 @@ here::i_am("Code/Supplementary/FigureS6-8.R")
 # Original-versus-Augmented reconstruction comparison tables using an
 # identical observation model and an identical fixed extra variance.
 # Each input must be snapshotted with
-# Code/Analysis/snapshot_augmentation_reconstruction.R first.
+# Code/Workflow/snapshot_augmentation_reconstruction.R first.
 #
 # Rscript --vanilla Code/Supplementary/FigureS6-8.R city
 # Rscript --vanilla Code/Supplementary/FigureS6-8.R grid

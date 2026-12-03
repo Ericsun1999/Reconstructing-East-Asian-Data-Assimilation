@@ -581,7 +581,7 @@ run_variant <- function(name) {
   for (stage in c("city", "grid")) {
     run_script_in_workspace(
       workspace,
-      "Code/Analysis/snapshot_augmentation_reconstruction.R",
+      "Code/Workflow/snapshot_augmentation_reconstruction.R",
       c(temperature_mode, stage)
     )
   }
