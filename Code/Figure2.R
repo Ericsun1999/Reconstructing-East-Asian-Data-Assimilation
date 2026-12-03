@@ -142,7 +142,7 @@ p_figure2a <- ggplot(
     se = FALSE
   ) +
   theme(
-    text = element_text(size = 15)
+    text = element_text(size = 10)
   ) +
   labs(
     y = "count"

@@ -758,10 +758,12 @@ Outputs:
 ```text
 Output/Figure4/Figure4(a).png
 Output/Figure4/Figure4(b).png
-Output/Figure4/Figure4(c).png
 ```
 
 `prepare_calibration.R` must be completed before running `Figure4.R`.
+The two panels show total-variance and nugget calibration. The spatial
+range is fitted directly by Equation (5), not by inverting a plotted
+range-calibration curve.
 
 ### `Figure5.R`
 

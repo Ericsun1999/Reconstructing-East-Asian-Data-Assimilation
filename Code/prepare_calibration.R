@@ -9,7 +9,7 @@ here::i_am("Code/prepare_calibration.R")
 #      temporarily ignoring interval censoring.
 #   2. Calibrate total variance through f1.
 #   3. Calibrate nugget variance through f2.
-#   4. Calibrate the spatial range through f3 and Equation (5).
+#   4. Estimate the latent spatial range directly using Equation (5).
 #
 # Default numerical engine:
 #   "analytic" evaluates the same Gaussian moments using the
@@ -59,17 +59,11 @@ n_f2 <- 200L
 # calibration_engine == "monte_carlo".
 mc_sample_size <- 1000000L
 
-# f3 settings.
+# Direct spatial-range minimization settings.
 distance_grid <- seq(
   0,
   1200,
   by = 5
-)
-
-alpha_grid_initial <- seq(
-  50,
-  1000,
-  by = 10
 )
 
 latent_range_bounds <- c(
@@ -1002,7 +996,7 @@ build_f2_curve <- function(
 }
 
 # ------------------------------------------------------------
-# 7. f3: observed exponential range -> latent range
+# 7. Direct latent spatial-range estimation (Equation 5)
 # ------------------------------------------------------------
 
 build_covariance_lookup <- function(
@@ -1107,83 +1101,8 @@ fit_latent_range <- function(
 }
 
 
-build_f3_curve <- function(
-    alpha_grid,
-    target_sill,
-    calibrated_total_variance,
-    calibrated_process_variance,
-    covariance_lookup,
-    distances,
-    range_bounds,
-    target_pilot_range) {
-
-  current_grid <- alpha_grid
-
-  repeat {
-
-    calibrated_latent_range <- vapply(
-      current_grid,
-      fit_latent_range,
-      numeric(1),
-      target_sill = target_sill,
-      calibrated_total_variance =
-        calibrated_total_variance,
-      calibrated_process_variance =
-        calibrated_process_variance,
-      covariance_lookup =
-        covariance_lookup,
-      distances = distances,
-      range_bounds = range_bounds
-    )
-
-    if (
-      target_pilot_range >=
-        min(
-          calibrated_latent_range
-        ) &&
-        target_pilot_range <=
-          max(
-            calibrated_latent_range
-          )
-    ) {
-      break
-    }
-
-    new_maximum <- 1.5 *
-      max(
-        current_grid
-      )
-
-    if (new_maximum > 5000) {
-      stop(
-        "Unable to bracket the f3 inverse."
-      )
-    }
-
-    additional_grid <- seq(
-      max(
-        current_grid
-      ) +
-        10,
-      new_maximum,
-      by = 10
-    )
-
-    current_grid <- c(
-      current_grid,
-      additional_grid
-    )
-  }
-
-  data.frame(
-    alpha = calibrated_latent_range,
-    f3_alpha = current_grid
-  ) |>
-    dplyr::arrange(alpha)
-  }
-
 # ------------------------------------------------------------
-# 8. Run the three calibrations
+# 8. Calibrate the variances and fit the latent range
 # ------------------------------------------------------------
 
 set.seed(
@@ -1246,24 +1165,8 @@ covariance_lookup <- build_covariance_lookup(
     rho_lookup_size
 )
 
-# Equation (5) uses the pilot partial sill in the target
-# exponential covariance curve.
-f3_data <- build_f3_curve(
-  alpha_grid = alpha_grid_initial,
-  target_sill = pilot_partial_sill,
-  calibrated_total_variance =
-    calibrated_total_variance,
-  calibrated_process_variance =
-    calibrated_process_variance,
-  covariance_lookup = covariance_lookup,
-  distances = distance_grid,
-  range_bounds = latent_range_bounds,
-  target_pilot_range = pilot_range
-)
-
-# L5 correction:
-# fit_latent_range() directly computes f3^{-1}(pilot_range).
-# Do not invert the mapping a second time.
+# Equation (5): minimize over the latent range at the observed
+# pilot range, using the pilot partial sill. No range curve inversion.
 
 calibrated_range <- fit_latent_range(
   observed_range = pilot_range,
@@ -1381,57 +1284,8 @@ plot2 <- ggplot(
       sigma[epsilon]^2
     ),
     y = expression(
-      f[2](
+      f[2*","*hat(tau)^2](
         sigma[epsilon]^2
-      )
-    )
-  ) +
-  theme_minimal(
-    base_size = 14
-  )
-
-plot3 <- ggplot(
-  f3_data,
-  aes(
-    x = alpha,
-    y = f3_alpha
-  )
-) +
-  geom_line(
-    colour = "firebrick",
-    linewidth = 0.8
-  ) +
-  geom_point(
-    data = data.frame(
-      x = calibrated_range,
-      y = pilot_range
-    ),
-    aes(
-      x = x,
-      y = y
-    ),
-    colour = "red",
-    size = 3,
-    inherit.aes = FALSE
-  ) +
-  geom_abline(
-    intercept = 0,
-    slope = 1,
-    linetype = "dashed",
-    colour = "blue"
-  ) +
-  geom_hline(
-    yintercept = pilot_range,
-    linetype = "longdash",
-    colour = "red"
-  ) +
-  labs(
-    x = expression(
-      alpha
-    ),
-    y = expression(
-      f[3](
-        alpha
       )
     )
   ) +
@@ -1451,10 +1305,8 @@ vario_fit2 <- list(
   calibration_engine = calibration_engine,
   plot1 = plot1,
   plot2 = plot2,
-  plot3 = plot3,
   calibration_data1 = f1_data,
   calibration_data2 = f2_data,
-  calibration_data3 = f3_data,
   covariance_lookup =
     covariance_lookup$lookup_table
 )
@@ -1554,14 +1406,6 @@ readr::write_csv(
   file.path(
     output_directory,
     "calibration_f2.csv"
-  )
-)
-
-readr::write_csv(
-  f3_data,
-  file.path(
-    output_directory,
-    "calibration_f3_manuscript.csv"
   )
 )
 

@@ -9,7 +9,6 @@ here::i_am("Code/Figure4.R")
 # Outputs:
 #   Output/Figure4/Figure4(a).png
 #   Output/Figure4/Figure4(b).png
-#   Output/Figure4/Figure4(c).png
 # ============================================================
 
 library(ggplot2)
@@ -31,7 +30,7 @@ if (!file.exists(calibration_file)) {
 calibration_results <- readRDS(calibration_file)
 vario.fit2 <- calibration_results$vario_fit2
 
-required_plots <- c("plot1", "plot2", "plot3")
+required_plots <- c("plot1", "plot2")
 
 if (!all(required_plots %in% names(vario.fit2))) {
   stop(
@@ -103,12 +102,8 @@ p4a <- style_figure4_plot(
 )
 
 p4b <- style_figure4_plot(
-  vario.fit2$plot2,
-  base_size = 22
-)
-
-p4c <- style_figure4_plot(
-  vario.fit2$plot3,
+  vario.fit2$plot2 +
+    labs(y = expression(f[2*","*hat(tau)^2](sigma[epsilon]^2))),
   base_size = 22
 )
 
@@ -128,15 +123,6 @@ ggsave(
   filename = file.path(figure4_output_dir, "Figure4(b).png"),
   plot = p4b,
   width = 6,
-  height = 6,
-  units = "in",
-  dpi = 300
-)
-
-ggsave(
-  filename = file.path(figure4_output_dir, "Figure4(c).png"),
-  plot = p4c,
-  width = 5,
   height = 6,
   units = "in",
   dpi = 300

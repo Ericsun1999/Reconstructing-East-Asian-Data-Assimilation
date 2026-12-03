@@ -28,7 +28,7 @@ here::i_am("Code/Analysis/interval_compatibility.R")
 #
 # Important consistency choices:
 #   - The covariance calibration uses the corrected analytic
-#     f1, f2, and Equation-(5) f3 implementation.
+#     f1, f2, and direct Equation-(5) range minimization.
 #   - Equation (5) targets the pilot partial sill, not the
 #     calibrated process variance.
 #   - Spatial distances are great-circle distances in km.
@@ -132,12 +132,6 @@ distance_grid_km <- seq(
   0,
   1200,
   by = 5
-)
-
-alpha_grid_initial_km <- seq(
-  50,
-  1000,
-  by = 10
 )
 
 latent_range_bounds_km <- c(
@@ -1232,82 +1226,6 @@ fit_latent_range <- function(
   )$minimum
 }
 
-build_f3_curve <- function(
-    alpha_grid_km,
-    target_sill,
-    calibrated_process_variance,
-    covariance_lookup,
-    distances_km,
-    range_bounds_km,
-    target_pilot_range_km) {
-
-  current_grid <- alpha_grid_km
-
-  repeat {
-
-    calibrated_latent_range <- vapply(
-      current_grid,
-      fit_latent_range,
-      numeric(1),
-      target_sill =
-        target_sill,
-      calibrated_process_variance =
-        calibrated_process_variance,
-      covariance_lookup =
-        covariance_lookup,
-      distances_km =
-        distances_km,
-      range_bounds_km =
-        range_bounds_km
-    )
-
-    if (
-      target_pilot_range_km >=
-        min(
-          calibrated_latent_range
-        ) &&
-        target_pilot_range_km <=
-          max(
-            calibrated_latent_range
-          )
-    ) {
-      break
-    }
-
-    new_maximum <- 1.5 *
-      max(
-        current_grid
-      )
-
-    if (new_maximum > 5000) {
-      stop(
-        "Unable to bracket the f3 inverse."
-      )
-    }
-
-    additional_grid <- seq(
-      max(
-        current_grid
-      ) +
-        10,
-      new_maximum,
-      by = 10
-    )
-
-    current_grid <- c(
-      current_grid,
-      additional_grid
-    )
-  }
-
-  data.frame(
-    alpha_km =
-      current_grid,
-    f3_alpha_km =
-      calibrated_latent_range
-  )
-}
-
 calibrate_covariance_parameters <- function(
     pilot_nugget,
     pilot_partial_sill,
@@ -1378,24 +1296,6 @@ calibrate_covariance_parameters <- function(
         rho_lookup_size
     )
 
-  # Equation (5) targets the pilot partial sill.
-  f3_data <- build_f3_curve(
-    alpha_grid_km =
-      alpha_grid_initial_km,
-    target_sill =
-      pilot_partial_sill,
-    calibrated_process_variance =
-      calibrated_process_variance,
-    covariance_lookup =
-      covariance_lookup,
-    distances_km =
-      distance_grid_km,
-    range_bounds_km =
-      latent_range_bounds_km,
-    target_pilot_range_km =
-      pilot_range_km
-  )
-
   # L5 correction: fit_latent_range() already maps the pilot
   # range to its latent range. Never invert that map twice.
   calibrated_range_km <- fit_latent_range(
@@ -1429,9 +1329,7 @@ calibrate_covariance_parameters <- function(
     f1_data =
       f1_data,
     f2_data =
-      f2_data,
-    f3_data =
-      f3_data
+      f2_data
   )
 }
 
@@ -2150,8 +2048,6 @@ validation_settings <- list(
     number_of_f2_grid_points,
   distance_grid_km =
     distance_grid_km,
-  alpha_grid_initial_km =
-    alpha_grid_initial_km,
   latent_range_bounds_km =
     latent_range_bounds_km,
   rho_lookup_size =

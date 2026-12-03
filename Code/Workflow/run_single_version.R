@@ -274,11 +274,6 @@ workflow <- list(
         "Output",
         "Figure4",
         "Figure4(b).png"
-      ),
-      file.path(
-        "Output",
-        "Figure4",
-        "Figure4(c).png"
       )
     )
   ),
