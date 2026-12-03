@@ -45,6 +45,7 @@ Code/
 ├── SupportingAnalyses/            Optional diagnostics and exploration
 │   ├── README.md                  Explanations and optional commands
 │   └── (five supporting .R scripts)
+├── FigureS9/                      Python/TikZ reliability diagram and dependencies
 ├── Workflow/
 │   └── run_single_version.R       Internal worker called by run_all.R
 ├── Supplementary/                 Supplementary figures S1–S3, S6–S8 scripts
@@ -86,7 +87,7 @@ bias correction and `Prior.R` **once**. Both documentary-input
 workspaces then reuse the exact same prepared LME and prior files
 while separately recalibrating REACHES, recomputing complete spatial
 kriging, and regenerating Figures 2–10, Supplementary Figures S1–S5,
-associated tables, diagnostics and Kalman posteriors.
+associated tables, diagnostics and Kalman posteriors. The controller then produces Figures S6–S8 and redraws Figure S9 from the archived temperature-only reliability bins. See [FigureS9/README.md](FigureS9/README.md) for Python/pdfLaTeX dependencies and the independent recomputation option.
 
 Outputs are **physically separate, including intermediate data**:
 

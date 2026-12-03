@@ -16,7 +16,7 @@ The repository includes implementations of:
 - documentary-coverage and historical-population analysis; and
 - held-out interval-compatibility validation.
 
-The workflow generates Figures 2–10 in the main manuscript, Figures S1–S5 in the Supplementary Material, and the associated computational tables and diagnostic outputs.
+The workflow generates Figures 2–10 in the main manuscript, Figures S1–S9 in the Supplementary Material, and the associated computational tables and diagnostic outputs. Figure 1 is a manuscript workflow schematic rather than a computational figure.
 
 ## Repository Organization
 
@@ -24,7 +24,8 @@ The workflow generates Figures 2–10 in the main manuscript, Figures S1–S5 in
 .
 ├── Code/                       Analysis and figure-generation scripts
 ├── Data/                       Input data and documented prepared datasets
-├── Figure/                     Reference copies of Figures 2–10 and Figures S1–S5
+├── Figure/                     Reference copies of Figures 2–10 and Figures S1–S9
+├── Result/                     Archived primary, sensitivity, and comparison results
 ├── renv/                       Project environment infrastructure
 ├── reproducibility_records/    Historical run records
 │   └── run_manifest.csv        July 2026 legacy single-version run
@@ -68,7 +69,7 @@ The regenerated figures under `Output/` can be compared with the corresponding r
 
 ## Software Environment
 
-The analysis is implemented in R.
+The statistical analysis is implemented in R. Supplementary Figure S9 uses the original Python/TikZ figure generator and pdfLaTeX.
 
 The package versions used by the project are recorded in:
 
@@ -87,6 +88,14 @@ Restore the project-specific R environment with:
 ```bash
 Rscript -e 'renv::restore(prompt = FALSE)'
 ```
+
+Install the additional Python dependencies for Figure S9 from the repository root:
+
+```bash
+python3 -m pip install -r Code/FigureS9/requirements.txt
+```
+
+Figure S9 also requires pdfLaTeX with the standalone, TikZ and Latin Modern packages. See [Code/FigureS9/README.md](Code/FigureS9/README.md).
 
 The root `.Rprofile` activates the local `renv` environment for interactive R sessions started from the repository root.
 
@@ -118,7 +127,7 @@ bias correction and `Prior.R` **once**. Both documentary-input
 workspaces then reuse the exact same prepared LME and prior files
 while separately recalibrating REACHES, recomputing complete spatial
 kriging, and regenerating Figures 2–10, Supplementary Figures S1–S5,
-associated tables, diagnostics and Kalman posteriors.
+associated tables, diagnostics and Kalman posteriors. The controller then produces the paired-comparison Figures S6–S8 and renders Figure S9 once from the archived temperature-only reliability bins.
 
 Outputs are **physically separate, including intermediate data**:
 
@@ -402,13 +411,38 @@ maps each manuscript or supplementary figure, table, and essential intermediate 
 The provided scripts generate:
 
 - Figures 2–10 in the main manuscript;
-- Figures S1–S5 in the Supplementary Material;
+- Figures S1–S9 in the Supplementary Material (S6–S8 are paired comparisons; S9 is the temperature-only reliability diagram);
 - city-specific assimilation diagnostics;
 - validation summaries;
 - documentary-coverage and population-model tables; and
 - intermediate products required to reproduce the final analyses.
 
-Figure 6 selects the number of functional clusters **K** by BIC separately for each documentary-input version. K may differ between the inferred-zero primary reconstruction and the Original sensitivity reconstruction. Figure S1 reuses the corresponding Figure 6 assignments and automatically creates **3K** functional-boxplot panels (REACHES, LME, and posterior), rather than assuming four clusters. The original manuscript reference may use a different K from the inferred-zero sensitivity results; report the selected K for each version.
+Figure 6 selects the number of functional clusters **K** by BIC separately for each documentary-input version. K may differ between the inferred-zero primary reconstruction and the Original sensitivity reconstruction. Figure S1 reuses the corresponding Figure 6 assignments and automatically creates **3K** functional-boxplot panels (REACHES, LME, and posterior), rather than assuming four clusters. The current manuscript uses six primary inferred-zero clusters; the temperature-only sensitivity analysis has seven clusters. Report the selected K for each version.
+
+### Figure S9: Reliability of held-out documentary reports
+
+The original Python/TikZ sources and their instructions are in
+[`Code/FigureS9/`](Code/FigureS9/README.md). The archived bin summaries
+are stored in `Result/original/Validation/reliability_bins.csv`. They pool
+15,411 report evaluations from the 30 temperature-only splits.
+
+To redraw the supplied reference PDF from the archived bins:
+
+```bash
+python3 Code/FigureS9/build_figure.py
+```
+
+This writes `Figure/FigureS9.pdf`. The root `run_all.R --all` instead
+writes the regenerated diagram to
+`Output/Reconstructions/original/Output/Supplementary/FigureS9.pdf`
+to preserve the tracked reference PDF. It does not rerun the holdout fits.
+
+To reconstruct the probabilities and bin summaries from the recorded
+temperature data and archived split-specific fitted covariance parameters:
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 Code/FigureS9/build_figure.py --recompute
+```
 
 ## City-Specific Spatial Locations
 

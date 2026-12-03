@@ -39,6 +39,7 @@ if (any(grepl("^--only=", legacy_arguments)) ||
 # A --all or --variant run replaces that version's generated outputs
 # (including snapshots) while preserving shared LME/Prior and the verified
 # Original-input observation-variance CV cache.
+# Figure S9 is rendered once from the archived temperature-only reliability bins.
 # This controller does not change the statistical methods.
 
 arguments <- commandArgs(trailingOnly = TRUE)
@@ -90,6 +91,21 @@ if (!nzchar(rscript)) stop("Rscript was not found on PATH.")
 reproduction_mode <- Sys.getenv("REPRODUCTION_MODE", unset = "full")
 if (!reproduction_mode %in% c("full", "smoke")) {
   stop("REPRODUCTION_MODE must be full or smoke.")
+}
+# Check the additional figure-rendering dependencies before starting a full run.
+if (actions["all"]) {
+  python3 <- Sys.which("python3")
+  if (!nzchar(python3) || !nzchar(Sys.which("pdflatex"))) {
+    stop("Figure S9 requires python3 and pdfLaTeX. See Code/FigureS9/README.md.")
+  }
+  status <- system2(
+    python3,
+    args = c("-c", shQuote("import numpy, openpyxl; from scipy.integrate import cumulative_simpson")),
+    stdout = "", stderr = "", wait = TRUE
+  )
+  if (!identical(as.integer(status), 0L)) {
+    stop("Install the Figure S9 Python dependencies: python3 -m pip install -r Code/FigureS9/requirements.txt")
+  }
 }
 if (nzchar(Sys.getenv("WORLDCLIM_OFFSETS_FILE", unset = ""))) {
   stop("The versioned common run uses the repository's prepared ",
@@ -641,6 +657,25 @@ compare_versions <- function() {
   ))
 }
 
+build_figure_s9 <- function() {
+  script <- file.path(repository_root, "Code", "FigureS9", "build_figure.py")
+  output <- file.path(reconstruction_root, "original", "Output",
+                      "Supplementary", "FigureS9.pdf")
+  message("\nRendering Figure S9 from archived temperature-only reliability bins.")
+  status <- system2(
+    python3,
+    args = c(shQuote(script), "--repository", shQuote(repository_root),
+             "--output", shQuote(output)),
+    stdout = "", stderr = "", wait = TRUE
+  )
+  if (!identical(as.integer(status), 0L) || !file.exists(output) ||
+      file.info(output)$size <= 0) {
+    stop("Figure S9 rendering failed. See Code/FigureS9/README.md.")
+  }
+  message("Figure S9: ", output)
+  invisible(NULL)
+}
+
 if (actions["compare_only"]) {
   compare_versions()
 } else {
@@ -654,6 +689,7 @@ if (actions["compare_only"]) {
     run_variant("inferred-zero")
     run_variant("original")
     compare_versions()
+    build_figure_s9()
   } else if (actions["variant"]) {
     reset_variant_outputs(requested_variant)
     run_variant(requested_variant)
