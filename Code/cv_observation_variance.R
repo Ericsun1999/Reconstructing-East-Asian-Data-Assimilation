@@ -268,35 +268,21 @@ parameter_names <- c(
   "mtS.csv", "muS.csv", "rtS.csv",
   "mtH.csv", "muH.csv", "rtH.csv"
 )
-candidate_inputs <- list(
-  generated = list(
-    lme = here::here(
-      "Output", "Intermediate", "LME", "WorldClim_Corrected",
-      "lme_city3_annual_1368_1911.csv"
-    ),
-    parameters = here::here("Output", "Intermediate", "Prior")
+input_files <- list(
+  lme = here::here(
+    "Output", "Intermediate", "LME", "WorldClim_Corrected",
+    "lme_city3_annual_1368_1911.csv"
   ),
-  precomputed = list(
-    lme = here::here(
-      "Data", "LME data", "precomputed",
-      "lme_city3_annual_1368_1911.csv"
-    ),
-    parameters = here::here("Data", "par")
-  )
+  parameters = here::here("Output", "Intermediate", "Prior")
 )
-complete_set <- function(z) {
-  all(file.exists(c(z$lme, file.path(z$parameters, parameter_names))))
+required_files <- c(input_files$lme, file.path(input_files$parameters, parameter_names))
+missing_files <- required_files[!file.exists(required_files)]
+if (length(missing_files)) {
+  stop("Required generated LME/prior inputs are missing:\n  ",
+       paste(missing_files, collapse = "\n  "),
+       "\nRun LME preparation, WorldClim correction and Prior.R first.")
 }
-valid_inputs <- Filter(complete_set, candidate_inputs)
-if (length(valid_inputs) == 0L) {
-  stop(
-    "Complete LME city and penalized-prior inputs are missing. ",
-    "Run the LME preparation and Prior.R, or provide the complete ",
-    "precomputed city input set."
-  )
-}
-input_files <- valid_inputs[[1L]]
-message("Selected LME/prior input set: ", names(valid_inputs)[1L])
+message("Selected LME/prior input set: generated")
 
 # Reuse the exact kriging and joint-MC implementations without sourcing
 # their top-level pipelines (which generate large full-grid products).
@@ -795,7 +781,7 @@ if (is_partial_run) {
     mc_size = n_mc,
     measurement_projection_method = projection_method,
     score_type = "pooled_city_year_predictive_log_score",
-    lme_prior_source = names(valid_inputs)[1L],
+    lme_prior_source = "generated",
     cv_script_md5 = unname(tools::md5sum(
       here::here("Code", "cv_observation_variance.R")
     )),

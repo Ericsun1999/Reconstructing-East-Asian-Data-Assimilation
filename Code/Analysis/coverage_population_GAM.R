@@ -33,8 +33,6 @@ here::i_am("Code/Analysis/coverage_population_GAM.R")
 #   Generated LME annual archive:
 #     Output/Intermediate/LME/lme_annual_1368_1911.rds
 #
-#   Precomputed fallback:
-#     Data/LME data/precomputed/lme_annual_1368_1911.rds
 #
 #   Data/population/1776_pd.tif
 #   Data/population/1820_pd.tif
@@ -123,103 +121,13 @@ dir.create(
   showWarnings = FALSE
 )
 
-input_mode <- "auto"
+input_mode <- "generated"
 
-allowed_input_modes <- c(
-  "auto",
-  "generated",
-  "precomputed"
-)
-
-if (!input_mode %in% allowed_input_modes) {
-  stop(
-    "input_mode must be one of: ",
-    paste(
-      allowed_input_modes,
-      collapse = ", "
-    )
-  )
+lme_archive_file <- here::here("Output", "Intermediate", "LME", "lme_annual_1368_1911.rds")
+if (!file.exists(lme_archive_file)) {
+  stop("Required generated input is missing: ", lme_archive_file,
+       "\nRun Code/DataPreparation/prepare_lme_annual.R first.")
 }
-
-generated_lme_archive_file <- here::here(
-  "Output",
-  "Intermediate",
-  "LME",
-  "lme_annual_1368_1911.rds"
-)
-
-precomputed_lme_archive_file <- here::here(
-  "Data",
-  "LME data",
-  "precomputed",
-  "lme_annual_1368_1911.rds"
-)
-
-select_lme_archive_file <- function(
-    input_mode,
-    generated_file,
-    precomputed_file) {
-
-  generated_available <- file.exists(
-    generated_file
-  )
-
-  precomputed_available <- file.exists(
-    precomputed_file
-  )
-
-  if (input_mode == "generated") {
-    if (!generated_available) {
-      stop(
-        "Generated LME annual archive was not found: ",
-        generated_file
-      )
-    }
-
-    return(
-      generated_file
-    )
-  }
-
-  if (input_mode == "precomputed") {
-    if (!precomputed_available) {
-      stop(
-        "Precomputed LME annual archive was not found: ",
-        precomputed_file
-      )
-    }
-
-    return(
-      precomputed_file
-    )
-  }
-
-  if (generated_available) {
-    return(
-      generated_file
-    )
-  }
-
-  if (precomputed_available) {
-    return(
-      precomputed_file
-    )
-  }
-
-  stop(
-    "Neither the generated nor precomputed LME annual archive ",
-    "was found.\nGenerated path:\n  ",
-    generated_file,
-    "\nPrecomputed path:\n  ",
-    precomputed_file
-  )
-}
-
-lme_archive_file <- select_lme_archive_file(
-  input_mode = input_mode,
-  generated_file = generated_lme_archive_file,
-  precomputed_file = precomputed_lme_archive_file
-)
 
 message(
   "Using annual LME archive: ",

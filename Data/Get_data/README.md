@@ -27,7 +27,9 @@ The REACHES dataset is reconstructed from historical documentary records and con
 
 Source:
 
-[NOAA Paleoclimatology Study 37720](https://www.ncei.noaa.gov/access/paleo-search/study/37720)
+[NOAA Study 23410 — REACHES Chinese Historical Climate Database](https://www.ncei.noaa.gov/access/paleo-search/study/23410) (general archive cited in the manuscript).
+
+[NOAA Study 37720 — REACHES Reconstructed Temperature Index of China from 1368 to 1911](https://www.ncei.noaa.gov/access/paleo-search/study/37720) (temperature-index dataset; DOI: 10.25921/nqcg-7e62).
 
 The prepared REACHES workbook used by the analysis is:
 
@@ -45,6 +47,17 @@ This file is used by the scripts for:
 - held-out internal validation.
 
 The current reproducibility workflow begins from the prepared Excel workbook above. Any cleaning, variable selection, or formatting applied to the originally downloaded REACHES files should be documented here if the prepared workbook is regenerated.
+
+### Prepared precipitation workbook
+
+`Data/precipitation index value.xlsx` supplies the annual precipitation-related
+documentation used to infer one normal index per eligible site-year.
+The analysis reads only the annual sheet `全年降水分級`, matching year and
+coordinates rounded to eight decimal places against explicit temperature
+records. The workbook is a distributed prepared REACHES input; its precise
+upstream export date and transformation history have not been independently
+verified. The general archive link above identifies REACHES, not a verified
+byte-identical download of this workbook.
 
 ## 2. Last Millennium Ensemble Data
 

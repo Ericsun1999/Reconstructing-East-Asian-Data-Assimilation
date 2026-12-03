@@ -151,9 +151,8 @@ make_link <- function(target, path) {
   invisible(NULL)
 }
 
-# A local Data/Valid folder prevents any run from mutating the
-# Git-tracked validation files in the actual repository. All other
-# Data entries are input-only links to the exact same source files.
+# Data entries are input-only links; generated results remain in Output/.
+# Ignore legacy Data/Valid snapshots if a local clone still contains them.
 prepare_workspace <- function(name) {
   workspace <- file.path(reconstruction_root, name)
   dir.create(workspace, recursive = TRUE, showWarnings = FALSE)
@@ -189,7 +188,6 @@ prepare_workspace <- function(name) {
       make_link(entry, file.path(data_dir, basename(entry)))
     }
   }
-  dir.create(file.path(data_dir, "Valid"), showWarnings = FALSE)
 
   out_dir <- file.path(workspace, "Output")
   dir.create(file.path(out_dir, "Intermediate"),
@@ -555,7 +553,6 @@ run_variant <- function(name) {
     REPRODUCTION_MODE = reproduction_mode,
     REACHES_VERSIONED_RUN = name,
     REACHES_TEMPERATURE_INPUT = temperature_mode,
-    REACHES_WRITE_VALIDATION_COPY = "0",
     REACHES_MEASUREMENT_PROJECTION_METHOD =
       "empirical_reference_joint_mc_v1",
     REACHES_EXTRA_VARIANCE_FIXED = sprintf("%.17g", fixed_u),

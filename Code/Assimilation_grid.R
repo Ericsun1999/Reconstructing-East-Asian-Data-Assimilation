@@ -34,11 +34,6 @@ here::i_am("Code/Assimilation_grid.R")
 #     assimilated_posterior_lme_grid_metadata.csv
 #     Assimilation_grid_sessionInfo.txt
 #
-# Optional repository validation copies:
-#   Data/Valid/
-#     assimilated_posterior_lme_grid_mean.csv
-#     assimilated_posterior_lme_grid_variance.csv
-#
 # The filter and RTS smoother run on every year from 1368 to
 # 1911. Years with no REACHES documentary information receive a
 # prediction-only Kalman step.
@@ -53,26 +48,13 @@ library(readr)
 
 analysis_years <- 1368:1911
 
-input_mode <- "auto"
+input_mode <- "generated"
 location_scope <- "figure6"
-
-allowed_input_modes <- c(
-  "auto",
-  "generated",
-  "precomputed"
-)
 
 allowed_location_scopes <- c(
   "figure6",
   "all_lme"
 )
-
-if (!input_mode %in% allowed_input_modes) {
-  stop(
-    "input_mode must be one of: ",
-    paste(allowed_input_modes, collapse = ", ")
-  )
-}
 
 if (!location_scope %in% allowed_location_scopes) {
   stop(
@@ -124,37 +106,14 @@ coordinate_tolerance <- 1e-8
 resume_from_checkpoint <- TRUE
 checkpoint_every <- 1L
 remove_checkpoint_on_success <- TRUE
-# Keep checked-in validation data untouched for alternative
-# observation-variance and augmented-input runs.
-save_data_valid_copy <-
-  !identical(Sys.getenv("REACHES_WRITE_VALIDATION_COPY",
-                        unset = "1"), "0") &&
-  !nzchar(Sys.getenv("REACHES_EXTRA_VARIANCE_FILE", unset = "")) &&
-  !nzchar(Sys.getenv("REACHES_EXTRA_VARIANCE_FIXED", unset = "")) &&
-  identical(Sys.getenv("REACHES_TEMPERATURE_INPUT",
-                       unset = "original"), "original") &&
-  identical(measurement_projection_method,
-            "empirical_reference_joint_mc_v1")
-
 output_dir <- here::here(
   "Output",
   "Intermediate",
   "Assimilation"
 )
 
-validation_dir <- here::here(
-  "Data",
-  "Valid"
-)
-
 dir.create(
   output_dir,
-  recursive = TRUE,
-  showWarnings = FALSE
-)
-
-dir.create(
-  validation_dir,
   recursive = TRUE,
   showWarnings = FALSE
 )
@@ -183,17 +142,6 @@ output_files <- list(
   session_info = file.path(
     output_dir,
     "Assimilation_grid_sessionInfo.txt"
-  )
-)
-
-validation_files <- list(
-  mean = file.path(
-    validation_dir,
-    "assimilated_posterior_lme_grid_mean.csv"
-  ),
-  variance = file.path(
-    validation_dir,
-    "assimilated_posterior_lme_grid_variance.csv"
   )
 )
 
@@ -233,39 +181,6 @@ generated_inputs <- list(
   )
 )
 
-precomputed_inputs <- list(
-  clusters = here::here(
-    "Data",
-    "REACHES",
-    "precomputed",
-    "Figure6_cluster_assignments.csv"
-  ),
-  lme_archive = here::here(
-    "Data",
-    "LME data",
-    "precomputed",
-    "lme_annual_1368_1911.rds"
-  ),
-  reaches_mean = here::here(
-    "Data",
-    "REACHES",
-    "precomputed",
-    "reaches_kriging_lme_grid_mean.csv"
-  ),
-  reaches_variance = here::here(
-    "Data",
-    "REACHES",
-    "precomputed",
-    "reaches_kriging_lme_grid_variance.csv"
-  ),
-  reaches_metadata = here::here(
-    "Data",
-    "REACHES",
-    "precomputed",
-    "reaches_kriging_metadata.csv"
-  )
-)
-
 required_input_names <- function(location_scope) {
   required <- c(
     "lme_archive",
@@ -281,20 +196,6 @@ required_input_names <- function(location_scope) {
   required
 }
 
-input_set_is_complete <- function(
-    input_set,
-    required_names) {
-
-  all(
-    file.exists(
-      unlist(
-        input_set[required_names],
-        use.names = FALSE
-      )
-    )
-  )
-}
-
 missing_input_files <- function(
     input_set,
     required_names) {
@@ -307,80 +208,13 @@ missing_input_files <- function(
   paths[!file.exists(paths)]
 }
 
-select_input_set <- function(
-    input_mode,
-    location_scope,
-    generated_inputs,
-    precomputed_inputs) {
-
-  required_names <- required_input_names(
-    location_scope
-  )
-
-  generated_complete <- input_set_is_complete(
-    generated_inputs,
-    required_names
-  )
-
-  precomputed_complete <- input_set_is_complete(
-    precomputed_inputs,
-    required_names
-  )
-
-  if (input_mode == "generated") {
-    if (!generated_complete) {
-      stop(
-        "The generated spatial-assimilation input set is incomplete. Missing:\n  ",
-        paste(
-          missing_input_files(
-            generated_inputs,
-            required_names
-          ),
-          collapse = "\n  "
-        )
-      )
-    }
-
-    return(generated_inputs)
-  }
-
-  if (input_mode == "precomputed") {
-    if (!precomputed_complete) {
-      stop(
-        "The precomputed spatial-assimilation input set is incomplete. Missing:\n  ",
-        paste(
-          missing_input_files(
-            precomputed_inputs,
-            required_names
-          ),
-          collapse = "\n  "
-        )
-      )
-    }
-
-    return(precomputed_inputs)
-  }
-
-  if (generated_complete) {
-    return(generated_inputs)
-  }
-
-  if (precomputed_complete) {
-    return(precomputed_inputs)
-  }
-
-  stop(
-    "Neither a complete generated nor a complete precomputed ",
-    "spatial-assimilation input set was found."
-  )
+input_files <- generated_inputs
+missing_files <- missing_input_files(input_files, required_input_names(location_scope))
+if (length(missing_files)) {
+  stop("Required spatial-assimilation inputs are missing:\n  ",
+       paste(missing_files, collapse = "\n  "),
+       "\nRun LME preparation, kriging and Figure6.R (for figure6 scope) first.")
 }
-
-input_files <- select_input_set(
-  input_mode = input_mode,
-  location_scope = location_scope,
-  generated_inputs = generated_inputs,
-  precomputed_inputs = precomputed_inputs
-)
 
 # Import only the measurement-variance loader from Figure9d.R.
 # Sourcing Figure9d.R itself would rerun the full city reconstruction.
@@ -402,11 +236,6 @@ read_extra_observation_variance <- eval(
   variance_loaders[[1L]][[3L]], envir = .GlobalEnv
 )
 rm(figure9_definitions, variance_loaders)
-if (nzchar(Sys.getenv("REACHES_EXTRA_VARIANCE_FILE", unset = "")) &&
-    identical(input_files$reaches_metadata,
-              precomputed_inputs$reaches_metadata)) {
-  stop("Additional variance requires freshly generated REACHES kriging.")
-}
 extra_variance <- read_extra_observation_variance(
   input_files$reaches_metadata,
   projection_method = measurement_projection_method
@@ -697,15 +526,6 @@ if (
   )
 }
 
-# A generated augmented-input run must never overwrite the
-# versioned original reference products, even if the caller did not
-# explicitly set REACHES_TEMPERATURE_INPUT for this invocation.
-if ("temperature_input_mode" %in% names(reaches_metadata) &&
-    !is.na(reaches_metadata$temperature_input_mode[1L]) &&
-    reaches_metadata$temperature_input_mode[1L] != "original") {
-  save_data_valid_copy <- FALSE
-}
-
 if ("kriging_scope" %in% names(reaches_metadata) &&
     !is.na(reaches_metadata$kriging_scope[1L]) &&
     identical(as.character(reaches_metadata$kriging_scope[1L]),
@@ -872,7 +692,7 @@ lme_rows <- match(
 )
 
 if (anyNA(lme_rows)) {
-  # Coordinate fallback for a precomputed assignment file that
+  # Coordinate fallback for a cluster assignment file that
   # lacks usable location identifiers.
   lme_rows <- match(
     selected_locations$cell_id,
@@ -2983,7 +2803,7 @@ spatial_metadata <- data.frame(
   extra_variance_source = extra_variance$mode,
   extra_variance_file = extra_variance$file,
   extra_variance_file_md5 = extra_variance$file_md5,
-  writes_validation_copy = save_data_valid_copy,
+  writes_validation_copy = FALSE,
   lme_archive_file = input_files$lme_archive,
   reaches_mean_file = input_files$reaches_mean,
   reaches_variance_file = input_files$reaches_variance,
@@ -3017,18 +2837,6 @@ readr::write_csv(
   spatial_metadata,
   output_files$metadata
 )
-
-if (save_data_valid_copy) {
-  readr::write_csv(
-    posterior_mean_output,
-    validation_files$mean
-  )
-
-  readr::write_csv(
-    posterior_variance_output,
-    validation_files$variance
-  )
-}
 
 capture.output(
   sessionInfo(),
@@ -3064,8 +2872,3 @@ message(
   output_files$metadata
 )
 
-if (save_data_valid_copy) {
-  message(
-    "Saved Data/Valid posterior copies for Figure S1."
-  )
-}

@@ -141,9 +141,10 @@ Output/Reconstructions/
   Comparison/grid/
 ~~~
 
-The controller isolates each run in a project workspace. Its Data/Valid
-folder is separate from tracked reference data, and the output
-workspaces are not overwritten by switching source variants.
+The controller isolates each run in a project workspace. Source inputs
+are linked read-only by convention and generated results remain under
+Output/. The analysis never falls back to archived kriging, assimilation
+or prior parameter snapshots. Data/par/ is retained for reference only.
 The two versions use the original measurement projection, the
 same Monte Carlo settings and a **common fixed extra observation
 variance** from the Original blocked-CV fit. In full mode, `run_all.R`

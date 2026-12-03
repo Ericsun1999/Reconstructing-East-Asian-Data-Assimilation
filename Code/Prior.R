@@ -70,13 +70,7 @@ max_iter <- 100
 tol <- 1e-6
 verbose <- TRUE
 
-input_mode <- "auto"
-
-allowed_input_modes <- c(
-  "auto",
-  "generated",
-  "precomputed"
-)
+input_mode <- "generated"
 
 output_dir <- here::here(
   "Output",
@@ -90,100 +84,12 @@ dir.create(
   showWarnings = FALSE
 )
 
-if (!input_mode %in% allowed_input_modes) {
-  stop(
-    "input_mode must be one of: ",
-    paste(
-      allowed_input_modes,
-      collapse = ", "
-    )
-  )
+lme_input_file <- here::here("Output", "Intermediate", "LME", "WorldClim_Corrected",
+  "lme_city3_annual_1368_1911.csv")
+if (!file.exists(lme_input_file)) {
+  stop("Required generated input is missing: ", lme_input_file,
+       "\nRun LME preparation and WorldClim correction first.")
 }
-
-lme_input_files <- c(
-  generated = here::here(
-    "Output",
-    "Intermediate",
-    "LME",
-    "WorldClim_Corrected",
-    "lme_city3_annual_1368_1911.csv"
-  ),
-  precomputed = here::here(
-    "Data",
-    "LME data",
-    "precomputed",
-    "lme_city3_annual_1368_1911.csv"
-  )
-)
-
-select_lme_input_file <- function(
-    input_mode,
-    input_files) {
-
-  generated_file <- unname(
-    input_files["generated"]
-  )
-
-  precomputed_file <- unname(
-    input_files["precomputed"]
-  )
-
-  generated_available <- file.exists(
-    generated_file
-  )
-
-  precomputed_available <- file.exists(
-    precomputed_file
-  )
-
-  if (input_mode == "generated") {
-    if (!generated_available) {
-      stop(
-        "Generated LME city input was not found: ",
-        generated_file,
-        "\nRun Code/DataPreparation/prepare_lme_annual.R first."
-      )
-    }
-
-    return(
-      generated_file
-    )
-  }
-
-  if (input_mode == "precomputed") {
-    if (!precomputed_available) {
-      stop(
-        "Precomputed LME city input was not found: ",
-        precomputed_file
-      )
-    }
-
-    return(
-      precomputed_file
-    )
-  }
-
-  if (generated_available) {
-    return(
-      generated_file
-    )
-  }
-
-  if (precomputed_available) {
-    return(
-      precomputed_file
-    )
-  }
-
-  stop(
-    "Neither generated nor precomputed LME city input was found."
-  )
-}
-
-lme_input_file <- select_lme_input_file(
-  input_mode = input_mode,
-  input_files = lme_input_files
-)
 
 message(
   "Prior input selected: ",

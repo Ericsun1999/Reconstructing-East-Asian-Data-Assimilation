@@ -126,63 +126,6 @@ if (length(unknown_arguments) > 0L) {
 # 3. Optional cleanup
 # ------------------------------------------------------------
 
-remove_generated_validation_files <- function() {
-
-  validation_directory <- file.path(
-    repository_root,
-    "Data",
-    "Valid"
-  )
-
-  if (!dir.exists(
-    validation_directory
-  )) {
-    return(
-      invisible(
-        NULL
-      )
-    )
-  }
-
-  generated_patterns <- c(
-    "^assimilation_(Beijing|Shanghai|HongKong)\\.csv$",
-    "^assimilated_posterior_lme_grid_(mean|variance)\\.csv$"
-  )
-
-  validation_files <- list.files(
-    validation_directory,
-    full.names = TRUE
-  )
-
-  generated_files <- validation_files[
-    vapply(
-      basename(
-        validation_files
-      ),
-      function(filename) {
-        any(
-          grepl(
-            generated_patterns,
-            filename
-          )
-        )
-      },
-      logical(1)
-    )
-  ]
-
-  if (length(generated_files) > 0L) {
-    unlink(
-      generated_files,
-      force = TRUE
-    )
-  }
-
-  invisible(
-    NULL
-  )
-}
-
 if (clean_run) {
 
   output_directory <- file.path(
@@ -219,7 +162,6 @@ if (clean_run) {
     )
   }
 
-  remove_generated_validation_files()
 }
 
 log_directory <- file.path(

@@ -109,9 +109,10 @@ Output/Reconstructions/
   Comparison/grid/
 ~~~
 
-The controller isolates each run in a project workspace. Its Data/Valid
-folder is separate from tracked reference data, and the output
-workspaces are not overwritten by switching source variants.
+The controller isolates each run in a project workspace. Source inputs
+are linked read-only by convention and generated results remain under
+Output/. The analysis never falls back to archived kriging, assimilation
+or prior parameter snapshots. Data/par/ is retained for reference only.
 The two versions use the original measurement projection, the
 same Monte Carlo settings and a **common fixed extra observation
 variance** estimated by the Original-input five-block CV
@@ -916,9 +917,9 @@ Years without documentary information are retained in the annual state sequence 
 The script also generates:
 
 ```text
-Data/Valid/assimilation_Beijing.csv
-Data/Valid/assimilation_Shanghai.csv
-Data/Valid/assimilation_HongKong.csv
+Output/Intermediate/Assimilation/assimilation_Beijing.csv
+Output/Intermediate/Assimilation/assimilation_Shanghai.csv
+Output/Intermediate/Assimilation/assimilation_HongKong.csv
 ```
 
 and diagnostic outputs under:
@@ -946,9 +947,9 @@ The diagnostics include:
 Inputs:
 
 ```text
-Data/Valid/assimilation_Beijing.csv
-Data/Valid/assimilation_Shanghai.csv
-Data/Valid/assimilation_HongKong.csv
+Output/Intermediate/Assimilation/assimilation_Beijing.csv
+Output/Intermediate/Assimilation/assimilation_Shanghai.csv
+Output/Intermediate/Assimilation/assimilation_HongKong.csv
 Data/GHCNv4.xlsx
 ```
 
@@ -1067,9 +1068,9 @@ Output/Supplementary/FigureS2e.png
 Inputs:
 
 ```text
-Data/Valid/assimilation_Beijing.csv
-Data/Valid/assimilation_Shanghai.csv
-Data/Valid/assimilation_HongKong.csv
+Output/Intermediate/Assimilation/assimilation_Beijing.csv
+Output/Intermediate/Assimilation/assimilation_Shanghai.csv
+Output/Intermediate/Assimilation/assimilation_HongKong.csv
 ```
 
 Outputs:

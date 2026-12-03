@@ -13,12 +13,6 @@ here::i_am("Code/Figure7e.R")
 #     reaches_kriging_lme_grid_variance.csv
 #   Output/Intermediate/LME/lme_annual_1368_1911.rds
 #
-# Precomputed alternatives:
-#   Data/REACHES/precomputed/
-#     reaches_kriging_lme_grid_mean.csv
-#     reaches_kriging_lme_grid_variance.csv
-#   Data/LME data/precomputed/lme_annual_1368_1911.rds
-#
 # Outputs:
 #   Output/Figure7-8/Figure7e.png
 #   Output/Figure7-8/Figure7e_qm_locations.csv
@@ -40,14 +34,7 @@ library(maps)
 # 1. Choose one complete input set
 # ------------------------------------------------------------
 
-input_mode <- "auto"
-allowed_input_modes <- c("auto", "generated", "precomputed")
-
-if (!input_mode %in% allowed_input_modes) {
-  stop("input_mode must be one of: ",
-       paste(allowed_input_modes, collapse = ", "))
-}
-
+input_mode <- "generated"
 generated_files <- c(
   reaches_mean = here::here(
     "Output", "Intermediate", "REACHES",
@@ -63,67 +50,13 @@ generated_files <- c(
   )
 )
 
-precomputed_files <- c(
-  reaches_mean = here::here(
-    "Data", "REACHES", "precomputed",
-    "reaches_kriging_lme_grid_mean.csv"
-  ),
-  reaches_variance = here::here(
-    "Data", "REACHES", "precomputed",
-    "reaches_kriging_lme_grid_variance.csv"
-  ),
-  lme_annual = here::here(
-    "Data", "LME data", "precomputed",
-    "lme_annual_1368_1911.rds"
-  )
-)
-
-select_input_set <- function(input_mode,
-                             generated_files,
-                             precomputed_files) {
-  generated_complete <- all(file.exists(generated_files))
-  precomputed_complete <- all(file.exists(precomputed_files))
-
-  if (input_mode == "generated") {
-    if (!generated_complete) {
-      stop(
-        "The generated Figure 7(e) input set is incomplete:\n  ",
-        paste(
-          generated_files[!file.exists(generated_files)],
-          collapse = "\n  "
-        )
-      )
-    }
-    return(generated_files)
-  }
-
-  if (input_mode == "precomputed") {
-    if (!precomputed_complete) {
-      stop(
-        "The precomputed Figure 7(e) input set is incomplete:\n  ",
-        paste(
-          precomputed_files[!file.exists(precomputed_files)],
-          collapse = "\n  "
-        )
-      )
-    }
-    return(precomputed_files)
-  }
-
-  if (generated_complete) return(generated_files)
-  if (precomputed_complete) return(precomputed_files)
-
-  stop(
-    "Neither a complete generated nor a complete precomputed ",
-    "Figure 7(e) input set was found."
-  )
+input_files <- generated_files
+missing_files <- input_files[!file.exists(input_files)]
+if (length(missing_files)) {
+  stop("Required generated inputs are missing:\n  ",
+       paste(missing_files, collapse = "\n  "),
+       "\nRun LME preparation and kriging first.")
 }
-
-input_files <- select_input_set(
-  input_mode,
-  generated_files,
-  precomputed_files
-)
 
 message(
   "Figure 7(e) input selected from: ",
