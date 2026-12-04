@@ -1,47 +1,45 @@
 # Reproducibility records
 
-[run_manifest.csv](run_manifest.csv) provides a consolidated, workflow-ordered
-record of the December 2026 full-mode reproduction of the primary inferred-zero
-and original-temperature sensitivity reconstructions. All 37 version-specific
-worker steps completed with exit status zero and no missing expected outputs.
-The shared three-city Prior completed all 343 penalty combinations per city.
+The final full-mode reproduction was completed in a fresh checkout on
+December 4, 2026, at
+[`3da1616c72a183f8fcbbc6ea83941ee76926b2c9`](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/3da1616c72a183f8fcbbc6ea83941ee76926b2c9).
 
-The manifest includes each stage once. It retains the measured start and end
-times and elapsed seconds from the original worker manifests, and identifies
-the source commit for each stage. The full Prior fit was performed at
-[`98c67da`](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/98c67da6cc160f810e0db6770c35e237ae6eef5c)
-and verified for reuse in the final workflow at
-[`8daa7e6`](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/8daa7e69e41fa8819b520460d2eff0ab0cdceca2).
-The remaining stages were regenerated at the latter revision. Consequently,
-the timestamps describe the actual executions, not a single uninterrupted run;
-the order is the logical workflow order. The five stages without separately
-archived worker timings use the available completion markers or approximate
-time windows reconstructed from the original ZIP file modification timestamps,
-snapshot/comparison manifests, and adjacent worker records. The `notes` column
-identifies these estimates and their sources; they are not directly measured
-step runtimes. For LME preparation only the completion marker is recoverable;
-its start and elapsed time remain blank. Blank exit-status fields indicate
-that a separate exit code was not archived.
+```bash
+REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
+```
 
-The sum of the individually timed stages is 15.01
-hours (approximately 15 hours including the other stages). This is a
-computational cost estimate, not an uninterrupted wall-clock measurement.
-The Prior alone took 47,279.50 seconds.
-
-The `evidence` column identifies the original records in the
-[complete raw verification archive](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/tree/af51920e82b089cc9a680d5d64c2945c4dfeee75/reproducibility_records).
-Those files are preserved unchanged in Git history instead of duplicated here.
-The historical July 2026 single-version manifest is retained under
-[legacy_2026-07/](legacy_2026-07/run_manifest.csv).
+- [run_manifest.csv](run_manifest.csv): the original, automatically generated
+  step-level execution record. All 48 stages were executed with zero exit
+  statuses, measured start/end times, elapsed seconds and no missing expected
+  outputs. No previous Prior or CV results were reused.
+- [run_summary.csv](run_summary.csv): original controller wall-clock record.
+  Start: 2026-12-04 08:19:58.498 UTC; end: 2026-12-04 21:01:00.570 UTC.
+  Total: 45,662.003 seconds (12 h 41 min 2 s).
+- [Prior_sessionInfo.txt](Prior_sessionInfo.txt): original R session information.
+- [legacy_2026-07/run_manifest.csv](legacy_2026-07/run_manifest.csv):
+  historical single-version record retained for provenance.
 
 ## Environment
 
 R 4.3.1, Python 3.9.6, TeX Live 2025 (pdfTeX 1.40.28), macOS 15.3
-(x86_64). The author reported a consistent renv environment.
-The subsequently supplemented lockfile pins rnaturalearthdata 1.0.0.9000;
-an isolated restore of the amended lockfile has not been tested.
-Figure S9 was rendered from archived reliability bins; independent
-recomputation of those bins was not part of the default workflow.
+(x86_64). The author reported that `renv::status()` found no issues.
+The fresh checkout used the amended lockfile, including
+`rnaturalearthdata` 1.0.0.9000. A cache-free installation on another
+machine was not tested. The only untracked file reported was
+`renv/.gitignore`; no tracked source changes were reported.
 
-See [output_manifest.csv](../output_manifest.csv) for manuscript-item
-generation and verification status.
+## Verification scope
+
+The independently recomputed nine Prior CSVs are byte-identical to
+`Data/par/`. The selected common observation variance, CV scores and
+other supplied numerical CSV results agree with the preceding full-mode
+verification to numerical tolerance, excluding timing and provenance
+metadata. All 153 PNG/JPEG outputs common to the two supplied full-mode
+output archives are pixel-identical. The Figure S9 PDF matches the
+supplied reference PDF when rendered at 180 dpi; the default workflow
+redraws the archived reliability bins rather than independently
+recomputing them.
+
+These checks do not establish byte identity for every tracked reference
+figure or constitute an independent manuscript comparison of every output.
+See [output_manifest.csv](../output_manifest.csv) for item-level scope.

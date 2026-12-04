@@ -385,7 +385,7 @@ The directory:
 Data/par/
 ```
 
-contains archived city-specific prior-parameter estimates retained for reference only. The analysis does not automatically read these files; the current prior is estimated from the WorldClim-adjusted LME data. These nine reference CSVs match the complete Prior fit from December 3, 2026, which was verified and reused in the final full-mode rerun. They are reference copies only.
+contains archived city-specific prior-parameter estimates retained for reference only. The analysis does not automatically read these files; the current prior is estimated from the WorldClim-adjusted LME data. These nine reference CSVs are byte-identical to the complete, independently recomputed Prior fit from the December 4, 2026 fresh-checkout full-mode run. They are reference copies only.
 
 The file prefixes correspond to the parameters:
 

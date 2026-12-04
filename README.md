@@ -28,7 +28,9 @@ The workflow generates the computational main-text figures (Figures 2–10), Tab
 ├── Result/                     Archived primary, sensitivity, and comparison results
 ├── renv/                       Project environment infrastructure
 ├── reproducibility_records/    Archived verification records and README
-│   ├── run_manifest.csv        Consolidated full-mode reproduction record
+│   ├── run_manifest.csv        Automatically generated 48-step execution record
+│   ├── run_summary.csv         Actual full-run wall-clock time
+│   ├── Prior_sessionInfo.txt   R session and platform information
 │   ├── README.md               Record provenance and environment
 │   └── legacy_2026-07/          Historical single-version manifest
 ├── .gitignore                  Files and directories excluded from version control
@@ -100,8 +102,10 @@ run installed automatically. It is pinned to the upstream GitHub source
 commit `ff4d891f74265473ae2c936dcfeb0c9afeac6631` identified by the rOpenSci
 package metadata. The published source package build may differ in
 archive metadata from the tarball downloaded during the test. No other
-package records were changed. A fresh isolated restore of this amended
-lockfile has not yet been tested. On a new installation, run
+package records were changed. The final fresh checkout successfully
+completed the full workflow with a consistent renv environment on the
+author's machine; a cache-free installation on another machine was not
+tested. On a new installation, run
 `renv::restore(prompt = FALSE)` and `renv::status()` before analysis.
 The lockfile is part of the shared-workspace fingerprint; changing it
 can invalidate an existing shared manifest. Do not edit historical
@@ -478,13 +482,12 @@ The use of common nominal coordinates ensures that the city-specific REACHES, LM
 
 ## Reproducibility Records
 
-The December 2026 full-mode reproduction is documented in
-[`reproducibility_records/run_manifest.csv`](reproducibility_records/run_manifest.csv),
-which consolidates the shared preparation, verified Prior fit, both
-documentary-input reconstructions, blocked CV, comparison and Figure S9.
-Each stage appears once in logical workflow order. The original timestamps,
-source revisions and supporting evidence are described in
-[the records README](reproducibility_records/README.md).
+The December 4, 2026 full-mode execution is documented by the unmodified,
+automatically generated [run manifest](reproducibility_records/run_manifest.csv)
+and [wall-clock summary](reproducibility_records/run_summary.csv).
+All 48 recorded steps were executed successfully in a single fresh-checkout
+run. See [the records README](reproducibility_records/README.md) for the
+tested revision, environment and scope of verification.
 The July 2026 single-version record is retained for provenance.
 
 ### Repeat the full workflow while retaining a verified Prior
@@ -513,33 +516,35 @@ estimation step.
 
 ## Reproducibility Status
 
-The full-mode two-version workflow was verified on December 3, 2026
-(local time; completion on December 4 UTC). The consolidated record includes
-the complete Prior fit at `98c67da` and the remaining stages regenerated
-at `8daa7e6` with the verified Prior.
+The full-mode two-version workflow was successfully executed from a fresh
+checkout on December 4, 2026 at
+[`3da1616`](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/3da1616c72a183f8fcbbc6ea83941ee76926b2c9),
+using `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all`.
+All 48 recorded stages were executed, with zero exit statuses, complete
+timing records and no missing expected outputs. No previous shared Prior
+or CV results were reused.
 
-All 19 inferred-zero and 18 original worker steps
-completed with zero exit status and no missing expected outputs. The
-nine verified Prior CSVs match the reference copies in `Data/par/`. The best penalty values agree with
-Supplementary Section S6.1. The shared additional observation variance
-was 0.04354844072287205 degrees Celsius squared, and the pooled negative
-log scores at zero and at the selected value were 16.243667998503764 and
+The nine fitted Prior CSVs exactly match the archived reference copies
+in `Data/par/`. The best penalty values agree with Supplementary Section
+S6.1. The shared additional observation variance was
+0.04354844072287205 degrees Celsius squared; the pooled negative log
+scores at zero and at the selected value were 16.243667998503764 and
 0.2801019111661907, respectively. The primary and sensitivity
-reconstructions produced six and seven clusters, respectively.
+reconstructions produced six and seven clusters.
 
-The measured Prior duration was 13 h 8 min; the primary and sensitivity
-workers took approximately 46 min 18 s and 1 h 6 min 8 s. The total
-computational cost is about 15 hours, based on the consolidated record.
+The measured wall-clock time was **12 h 41 min 2 s** (45,662.003 seconds),
+including 10 h 56 min 15 s for the full Prior fit.
 
-The numerical checks and generated-output evidence are recorded in
+All 153 PNG/JPEG outputs common to the preceding full-mode verification
+and this fresh run were pixel-identical. Numerical CSV outputs agreed to
+numerical tolerance apart from execution times and provenance metadata.
+The numerical and generated-output verification scope is described in
 [`output_manifest.csv`](output_manifest.csv) and
 [`reproducibility_records/`](reproducibility_records/README.md).
-A generated output is not automatically a fully verified manuscript item:
-the manifest distinguishes output generation from numerical or visual
-comparison with the manuscript. Figure S9 was redrawn from archived
-reliability bins, rather than independently recomputing its bin summaries.
-A new isolated restore of the subsequently supplemented lockfile
-has not been tested.
+This comparison does not imply that every archived reference figure was
+byte-identical or independently compared with the manuscript.
+Figure S9 was redrawn from archived reliability bins rather than
+independently recomputing them.
 
 For a first reproduction, use a fresh checkout and the full command:
 
