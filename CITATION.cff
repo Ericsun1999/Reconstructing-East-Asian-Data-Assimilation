@@ -19,7 +19,7 @@ authors:
 title: "Reconstructing East Asian Temperatures from 1368 to 1911 Using Historical Documents, Climate Models, and Data Assimilation"
 version: "2.0.0"
 doi: "10.5281/zenodo.24814254"
-# Reserved version-specific DOI for v2.0.0; add date-released at publication.
+date-released: 2026-12-04
 repository-code: "https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation"
 url: "https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation"
 license: MIT

@@ -561,11 +561,11 @@ The previous single-version software archive (v1.0.2) is available on Zenodo:
 
 [https://doi.org/10.5281/zenodo.21878086](https://doi.org/10.5281/zenodo.21878086)
 
-The version-specific DOI reserved for the forthcoming v2.0.0 archive is:
+The version-specific Zenodo DOI for v2.0.0 is:
 
 [https://doi.org/10.5281/zenodo.24814254](https://doi.org/10.5281/zenodo.24814254)
 
-This DOI will become active when the Zenodo draft is published. The previous DOI identifies v1.0.2, not the current code.
+This DOI identifies the v2.0.0 archive once the Zenodo deposit is published. The previous DOI identifies v1.0.2, not the current code.
 
 ## License
 
