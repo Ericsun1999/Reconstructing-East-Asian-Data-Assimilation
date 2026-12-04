@@ -589,7 +589,7 @@ them with `Code/Supplementary/FigureS6-8.R`.
 
 ### `prepare_calibration.R`
 
-This script estimates the calibration quantities used by the interval-censored covariance and kriging procedures.
+This script estimates the calibration quantities used by the interval-censored covariance and kriging procedures. It calibrates total and nugget variances using the two curves displayed in Figure 4(a)–(b), and minimizes the Equation (5) objective directly for the latent spatial range. No f3 curve or Figure 4(c) is generated.
 
 Input:
 
@@ -603,7 +603,7 @@ Primary output:
 Output/Intermediate/calibration_parameters.rds
 ```
 
-This file contains the calibrated covariance parameters and the plotting objects used by `Figure4.R`.
+This file contains the calibrated covariance parameters and the two plotting objects used by `Figure4.R`. The parameter summary and two curve data files are saved as `Output/Intermediate/calibration_parameter_summary.csv`, `calibration_f1.csv` and `calibration_f2.csv` in the same intermediate directory.
 
 ### `Get_tempe_all_data.R`
 
@@ -732,7 +732,7 @@ explicit-temperature and precipitation-inferred entries.
 Inputs:
 
 ```text
-Output/Intermediate/LME/lme_city3_annual_1368_1911.csv
+Output/Intermediate/LME/WorldClim_Corrected/lme_city3_annual_1368_1911.csv
 ```
 
 Outputs:
@@ -1328,6 +1328,8 @@ Figure/
 ```
 
 The generated outputs can be compared with the corresponding reference copies when checking the reproduced results.
+
+The December 2026 full-mode verification and verified-Prior rerun are documented in [reproducibility_records/README.md](../reproducibility_records/README.md). The final rerun completed all 37 version-specific steps with zero exit statuses. The earlier complete Prior fit is recorded separately. Figure S9 was rendered from archived bins. The amended lockfile explicitly pins `rnaturalearthdata` 1.0.0.9000; a fresh restore of that amendment is not yet documented.
 
 The relationship between manuscript items, scripts, inputs, and outputs is documented in:
 

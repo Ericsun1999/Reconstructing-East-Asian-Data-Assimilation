@@ -16,7 +16,7 @@ The repository includes implementations of:
 - documentary-coverage and historical-population analysis; and
 - held-out interval-compatibility validation.
 
-The workflow generates Figures 2–10 in the main manuscript, Figures S1–S9 in the Supplementary Material, and the associated computational tables and diagnostic outputs. Figure 1 is a manuscript workflow schematic rather than a computational figure.
+The workflow generates the computational main-text figures (Figures 2–10), Tables 2–3, Supplementary Figures S1–S9 and the associated numerical results. Figure 1 and Table 1 are explanatory; Supplementary Table S1 describes the functional comparison design. Figure 4 contains only panels (a) and (b).
 
 ## Repository Organization
 
@@ -27,8 +27,10 @@ The workflow generates Figures 2–10 in the main manuscript, Figures S1–S9 in
 ├── Figure/                     Reference copies of Figures 2–10 and Figures S1–S9
 ├── Result/                     Archived primary, sensitivity, and comparison results
 ├── renv/                       Project environment infrastructure
-├── reproducibility_records/    Historical run records
-│   └── run_manifest.csv        July 2026 legacy single-version run
+├── reproducibility_records/    Archived verification records and README
+│   ├── initial_full/           Initial full run, including Prior estimation
+│   ├── final_rerun/             Final full-mode rerun with verified prior
+│   └── legacy_2026-07/          Historical single-version manifest
 ├── .gitignore                  Files and directories excluded from version control
 ├── .Rprofile                   Activates renv for interactive R sessions
 ├── CITATION.cff                Software citation metadata
@@ -69,7 +71,7 @@ The regenerated figures under `Output/` can be compared with the corresponding r
 
 ## Software Environment
 
-The statistical analysis is implemented in R. Supplementary Figure S9 uses the original Python/TikZ figure generator and pdfLaTeX.
+The statistical analysis is implemented in R. Supplementary Figure S9 uses Python and pdfLaTeX/TikZ. The December 2026 verification used R 4.3.1, Python 3.9.6 and TeX Live 2025 (pdfTeX 1.40.28) on macOS 15.3 (x86_64). See [the archived environment and session information](reproducibility_records/README.md).
 
 The package versions used by the project are recorded in:
 
@@ -90,6 +92,20 @@ Rscript -e 'renv::restore(prompt = FALSE)'
 ```
 
 Figure S9 requires Python 3 and pdfLaTeX with the standalone, TikZ and Latin Modern packages. No third-party Python packages are needed to redraw the archived reliability bins. Optional recomputation requires additional Python packages. See the [Figure S9 script documentation](Code/README.md#supplementaryfigures9py).
+
+
+The lockfile retains the R package versions used in the verification and now
+explicitly includes `rnaturalearthdata` 1.0.0.9000, which the initial Figure 6
+run installed automatically. It is pinned to the upstream GitHub source
+commit `ff4d891f74265473ae2c936dcfeb0c9afeac6631` identified by the rOpenSci
+package metadata. The published source package build may differ in
+archive metadata from the tarball downloaded during the test. No other
+package records were changed. A fresh isolated restore of this amended
+lockfile has not yet been tested. On a new installation, run
+`renv::restore(prompt = FALSE)` and `renv::status()` before analysis.
+The lockfile is part of the shared-workspace fingerprint; changing it
+can invalidate an existing shared manifest. Do not edit historical
+fingerprints to force reuse.
 
 The root `.Rprofile` activates the local `renv` environment for interactive R sessions started from the repository root.
 
@@ -226,11 +242,13 @@ Execution logs for the completed two-version run are saved under:
 Output/Reconstructions/<version>/Output/Logs/
 ```
 
-The current workflow execution record is written to:
+The current per-version execution record is written to:
 
 ```text
 Output/Reconstructions/<version>/Output/Logs/run_manifest.csv
 ```
+
+Here `<version>` is `inferred-zero` or `original`. The shared worker's manifest is overwritten for each separately invoked preparation step, so its individual logs are also needed to document the shared stages.
 
 Prior CV saves a checkpoint after each completed lambda combination and
 after each city's final fits. If shared preparation is interrupted, rerun
@@ -403,8 +421,10 @@ maps each manuscript or supplementary figure, table, and essential intermediate 
 - its workflow step;
 - its output type;
 - whether it is required for the manuscript;
-- whether it was successfully generated; and
-- whether it was verified against the revised manuscript.
+- whether successful generation is documented; and
+- whether it was compared against the revised manuscript.
+
+In the output manifest, `<version>` denotes either `original` or `inferred-zero`; explicit paths are used for shared preparation, the primary-only Table 2, CV, comparisons and Figure S9. A `no` verification flag means that a complete check was not documented, not that the workflow failed.
 
 ## Main and Supplementary Figures
 
@@ -443,42 +463,22 @@ The use of common nominal coordinates ensures that the city-specific REACHES, LM
 
 ## Reproducibility Records
 
-The workflow writes its current execution record to:
+The December 2026 verification records are archived under
+[`reproducibility_records/`](reproducibility_records/README.md). The initial
+full run and the final rerun have separate manifests, so the expensive
+Prior estimation is not represented as having been executed twice.
 
-```text
-Output/Reconstructions/<version>/Output/Logs/run_manifest.csv
-```
+- `initial_full/`: initial full-mode run at commit `98c67da`, including
+  the complete three-city Prior log and original shared-input manifest.
+- `final_rerun/`: final full-mode rerun at commit `8daa7e6`, with both
+  per-version run manifests, shared-input and prior-source manifests,
+  comparison manifests, execution logs, selected CV outputs, environment
+  information, and an inventory of the supplied outputs.
+- `legacy_2026-07/`: earlier single-version run retained for provenance.
 
-Because generated `Output/` files are excluded from version control,
-a **historical single-version** execution manifest (July 30–31, 2026)
-is archived at:
-
-```text
-reproducibility_records/run_manifest.csv
-```
-
-The following files provide the main reproducibility records:
-
-```text
-reproducibility_records/run_manifest.csv
-output_manifest.csv
-Data/data_dictionary.csv
-renv.lock
-```
-
-The current versioned workflow writes individual execution logs under:
-
-```text
-Output/Reconstructions/shared/Output/Logs/
-Output/Reconstructions/inferred-zero/Output/Logs/
-Output/Reconstructions/original/Output/Logs/
-```
-
-The archived July 2026 manifest instead references the legacy
-root-level `Output/Logs/` paths.
-
-Generated figures and numerical results should be checked against the corresponding items in the final manuscript before creating a versioned release.
-
+See [the records README](reproducibility_records/README.md) for the precise
+scope, timing, and limitations of the verification. Original absolute
+paths within the archived records are historical metadata.
 
 ### Repeat the full workflow while retaining a verified Prior
 
@@ -506,38 +506,60 @@ estimation step.
 
 ## Reproducibility Status
 
-The archived `reproducibility_records/run_manifest.csv` documents a
-**successful historical single-version workflow run on July 30–31,
-2026**, with zero exit statuses and no missing expected outputs in
-that run. It predates the current two-version `run_all.R --all`
-controller and the automatically executed Original-input
-observation-variance CV; **it does not certify the current full
-two-version pipeline**.
+The full-mode two-version workflow was verified on December 3, 2026
+(local time; the final rerun completed December 4 UTC), in two stages:
 
-The current public entry point is:
+1. `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all` at commit
+   [98c67da](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/98c67da6cc160f810e0db6770c35e237ae6eef5c)
+   completed the full three-city Prior search and both reconstructions.
+2. `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --reuse-prior`
+   at commit
+   [8daa7e6](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/8daa7e69e41fa8819b520460d2eff0ab0cdceca2)
+   retained the verified Prior and regenerated the other stages, including
+   LME preparation, WorldClim correction, five-block observation-variance
+   CV, both reconstructions, comparison outputs and Figure S9.
+
+All 19 inferred-zero and 18 original worker steps in the final rerun
+completed with zero exit status and no missing expected outputs. The
+nine Prior CSVs were unchanged between the two runs and match the
+reference copies in `Data/par/`. The best penalty values agree with
+Supplementary Section S6.1. The shared additional observation variance
+was 0.04354844072287205 degrees Celsius squared, and the pooled negative
+log scores at zero and at the selected value were 16.243667998503764 and
+0.2801019111661907, respectively. The primary and sensitivity
+reconstructions produced six and seven clusters, respectively.
+
+The measured initial Prior duration was 13 h 8 min; the final primary
+and sensitivity workers took approximately 46 min 18 s and 1 h 6 min
+8 s. The combined computational cost is about 15 hours, not a single
+continuous-run wall-clock measurement.
+
+The numerical checks and generated-output evidence are recorded in
+[`output_manifest.csv`](output_manifest.csv) and
+[`reproducibility_records/`](reproducibility_records/README.md).
+A generated output is not automatically a fully verified manuscript item:
+the manifest distinguishes output generation from numerical or visual
+comparison with the manuscript. Figure S9 was redrawn from archived
+reliability bins, rather than independently recomputing its bin summaries.
+The two-stage verification is not a new clean-environment restore test
+of the subsequently supplemented lockfile.
+
+For a first reproduction, use a fresh checkout and the full command:
 
 ```bash
 REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
 ```
-
-This versioned workflow has not yet been confirmed by a new complete
-execution record in this repository. On completion, verify both
-version-specific run manifests, the shared LME/prior and CV outputs,
-and the comparison results before updating the reproducibility status
-or creating the final release.
-
-A fresh-clone clean-environment test is also not documented.
 
 ## Citation
 
 Software citation metadata are provided in
 [`CITATION.cff`](CITATION.cff).
 
-The existing reproducibility archive is available on Zenodo:
+The previous single-version software archive (v1.0.2) is available on Zenodo:
 
 [https://doi.org/10.5281/zenodo.21878086](https://doi.org/10.5281/zenodo.21878086)
 
-The Zenodo archive information and, if applicable, the version-specific DOI will be updated after the final two-version workflow is completed and the updated GitHub release is archived.
+The verified two-version code is being prepared for version 2.0.0. The version-specific DOI and release date will be added after the new archive is created; the previous DOI does not identify the current code.
 
 ## License
 

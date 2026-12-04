@@ -385,7 +385,7 @@ The directory:
 Data/par/
 ```
 
-contains archived city-specific prior-parameter estimates retained for reference only. The analysis does not automatically read these files; the current prior is estimated from the WorldClim-adjusted LME data. These reference CSVs have not yet been refreshed from the latest full run.
+contains archived city-specific prior-parameter estimates retained for reference only. The analysis does not automatically read these files; the current prior is estimated from the WorldClim-adjusted LME data. These nine reference CSVs match the complete Prior fit from December 3, 2026, which was verified and reused in the final full-mode rerun. They are reference copies only.
 
 The file prefixes correspond to the parameters:
 
@@ -482,7 +482,10 @@ Output/Reconstructions/original/Output/Logs/run_manifest.csv
 ```
 
 A legacy individual-stage execution instead writes its log and manifest
-to the root-level `Output/Logs/`.
+to the root-level `Output/Logs/`. The shared manifest records only the
+last separately invoked shared step; its individual logs supplement it.
+See [reproducibility_records/README.md](../reproducibility_records/README.md)
+for the archived December 2026 records and their scope.
 
 The relationship between manuscript items, scripts, inputs, and output files is documented in:
 
