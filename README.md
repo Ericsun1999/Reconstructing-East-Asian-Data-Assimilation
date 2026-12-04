@@ -25,6 +25,7 @@ The workflow generates the computational main-text figures (Figures 2–10), Tab
 ├── Code/                       Analysis and figure-generation scripts
 ├── Data/                       Input data and documented prepared datasets
 ├── Figure/                     Reference copies of Figures 2–10 and Figures S1–S9
+├── Table/                      Reference CSVs for Tables 2–3 and Tables S2–S10
 ├── Result/                     Archived primary, sensitivity, and comparison results
 ├── renv/                       Project environment infrastructure
 ├── reproducibility_records/    Archived execution records
@@ -476,6 +477,61 @@ REACHES predictions are kriged directly at these coordinates.
 The LME temperature fields are spatially interpolated to the same nominal coordinates.
 
 The use of common nominal coordinates ensures that the city-specific REACHES, LME, assimilation, and GHCN validation series are evaluated at consistent locations.
+
+## Manuscript Tables
+
+The [`Table/`](Table/) directory provides reference CSVs for all eleven
+computational tables, organized by their manuscript and supplementary
+table numbers. Table 1 and Table S1 are explanatory and do not have
+computational CSV outputs. The existing `Result/` directory retains the
+underlying analysis results and diagnostics. The table CSVs are reference
+exports of the December 4, 2026 full-mode analysis, not additional model fits.
+
+In the mapping below, generated paths are relative to
+`Output/Reconstructions/`, and `<version>` denotes either
+`inferred-zero` or `original`. A filename following another path without
+a directory is in that same directory.
+
+| Manuscript table | Reference CSV | Producing script | Archived sources | Generated sources |
+|---|---|---|---|---|
+| Table 2 | [Table2.csv](Table/Table2.csv) | `Code/Figure2.R` | `Result/inferred-zero/Table/Table2_sample_composition.csv` | `inferred-zero/Output/Tables/Table2_sample_composition.csv` |
+| Table 3 | [Table3.csv](Table/Table3.csv) | `Code/Analysis/coverage_population_GAM.R` | `Result/inferred-zero/Table/Table3_coverage_GAM.csv` | `<version>/Output/Tables/Table3_coverage_GAM.csv` |
+| Table S2 | [TableS2.csv](Table/Supplementary/TableS2.csv) | `Code/Analysis/coverage_population_GAM.R` | `Result/inferred-zero/Table/TableS2_M4_parametric_coefficients.csv` | `<version>/Output/Tables/TableS2_M4_parametric_coefficients.csv` |
+| Table S3 | [TableS3.csv](Table/Supplementary/TableS3.csv) | `Code/DataPreparation/prepare_precipitation_augmented_reaches.R` | Full-run augmentation log; `Result/CV/cv_fold_summary.csv`; Table 2 | `inferred-zero/Output/Intermediate/REACHES/temperature_augmented_by_block.csv` and `temperature_augmented_by_year.csv` |
+| Table S4 | [TableS4.csv](Table/Supplementary/TableS4.csv) | `Code/cv_observation_variance.R` | `Result/CV/cv_fold_summary.csv` | `original/Output/Intermediate/ObservationVariance/original/cv_fold_summary.csv` |
+| Table S5 | [TableS5.csv](Table/Supplementary/TableS5.csv) | `Code/DataPreparation/prepare_worldclim_bias_correction.R`; `Code/cv_observation_variance.R` | `Data/WorldClim/worldclim_offsets_all_269.csv`; `Result/CV/selected_u.csv`; full-run scored city counts | Tracked offsets file; `original/Output/Intermediate/ObservationVariance/original/selected_u.csv` and `cv_score_by_city.csv` |
+| Table S6 | [TableS6.csv](Table/Supplementary/TableS6.csv) | `Code/prepare_calibration.R`; `Code/Supplementary/FigureS6-8.R` | `Result/comparison/covariance_comparison.csv` | `Comparison/city/covariance_comparison.csv` |
+| Table S7 | [TableS7.csv](Table/Supplementary/TableS7.csv) | `Code/Supplementary/FigureS6-8.R` | `Result/comparison/city_summary.csv` | `Comparison/city/city_summary.csv` |
+| Table S8 | [TableS8.csv](Table/Supplementary/TableS8.csv) | `Code/Supplementary/FigureS6-8.R` | `Result/comparison/grid_by_block.csv` | `Comparison/grid/grid_by_block.csv` and `grid_year_differences.csv` |
+| Table S9 | [TableS9.csv](Table/Supplementary/TableS9.csv) | `Code/Figure10.R` | `Result/<version>/Table/Figure10_city_metrics.csv` and `Figure10_shared_year_metrics.csv` | `<version>/Output/Figure10/Figure10_city_metrics.csv` and `Figure10_shared_year_metrics.csv` |
+| Table S10 | [TableS10.csv](Table/Supplementary/TableS10.csv) | `Code/Figure10.R` | `Result/<version>/Table/Figure10_city_95pct.csv` and `Figure10_shared_year_95pct.csv` | `<version>/Output/Figure10/Figure10_city_95pct.csv` and `Figure10_shared_year_95pct.csv` |
+
+The CSVs retain numerical precision rather than manuscript display
+rounding. Table 3 reports deviance explained as a fraction (multiply by
+100 for percent); Table S4 contains the data for both panels in one CSV.
+
+Table S3's explicit site-year and inferred-zero counts were recovered
+from the actual full-run log
+(`inferred-zero/Output/Logs/01_augment_temperature.log`). Original
+documentary-year and record counts are the CV held-out counts. The four
+later periods have complete original year coverage, so the augmented
+first-period count is 541 minus the later-period counts (130).
+Augmented entries are explicit records plus inferred zeros, and the
+total row sums the five disjoint periods. In a new full run, these
+values can be obtained directly from the block and yearly augmentation
+summaries.
+
+Table S5 uses the three station rows of the offsets file, the selected
+common variance, and the scored original city-year counts (523 per
+station, verified from the full-run `cv_score_by_city.csv`).
+Table S8's all-years means are weighted by grid-year counts, its maximum
+is the largest block maximum, and its above-one-SD counts are block
+fractions multiplied by counts and rounded to integers.
+Table S9 combines both matched-year scopes and both documentary versions,
+retaining the common LME and prior-only baselines once. Table S10
+converts the containment fraction to a percentage and an integer count
+(fraction times matched years); the numerator and denominator are
+stored separately. These exports require no new statistical estimation.
 
 ## Reproducibility Status
 
