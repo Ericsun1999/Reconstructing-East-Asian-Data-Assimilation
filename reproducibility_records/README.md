@@ -14,9 +14,14 @@ and verified for reuse in the final workflow at
 [`8daa7e6`](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/8daa7e69e41fa8819b520460d2eff0ab0cdceca2).
 The remaining stages were regenerated at the latter revision. Consequently,
 the timestamps describe the actual executions, not a single uninterrupted run;
-the order is the logical workflow order. Blank timing and exit-status fields
-indicate controller stages whose individual timings and exit codes were not
-archived; successful completion is supported by the indicated output or log.
+the order is the logical workflow order. The five stages without separately
+archived worker timings use the available completion markers or approximate
+time windows reconstructed from the original ZIP file modification timestamps,
+snapshot/comparison manifests, and adjacent worker records. The `notes` column
+identifies these estimates and their sources; they are not directly measured
+step runtimes. For LME preparation only the completion marker is recoverable;
+its start and elapsed time remain blank. Blank exit-status fields indicate
+that a separate exit code was not archived.
 
 The sum of the individually timed stages is 15.01
 hours (approximately 15 hours including the other stages). This is a
