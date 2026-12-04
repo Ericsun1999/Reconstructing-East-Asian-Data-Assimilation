@@ -1,9 +1,0 @@
-Author-reported local verification after final rerun
-Tested commit: 8daa7e69e41fa8819b520460d2eff0ab0cdceca2
-Rscript (R) version 4.3.1 (2023-06-16)
-Python 3.9.6
-pdfTeX 3.141592653-2.6-1.40.28 (TeX Live 2025)
-kpathsea version 6.4.1
-renv::status(): No issues found -- the project is in a consistent state.
-git status --short: ?? renv/.gitignore
-See archived sessionInfo files for OS and loaded package versions.

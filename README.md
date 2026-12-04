@@ -28,8 +28,8 @@ The workflow generates the computational main-text figures (Figures 2–10), Tab
 ├── Result/                     Archived primary, sensitivity, and comparison results
 ├── renv/                       Project environment infrastructure
 ├── reproducibility_records/    Archived verification records and README
-│   ├── initial_full/           Initial full run, including Prior estimation
-│   ├── final_rerun/             Final full-mode rerun with verified prior
+│   ├── run_manifest.csv        Consolidated full-mode reproduction record
+│   ├── README.md               Record provenance and environment
 │   └── legacy_2026-07/          Historical single-version manifest
 ├── .gitignore                  Files and directories excluded from version control
 ├── .Rprofile                   Activates renv for interactive R sessions
@@ -463,22 +463,14 @@ The use of common nominal coordinates ensures that the city-specific REACHES, LM
 
 ## Reproducibility Records
 
-The December 2026 verification records are archived under
-[`reproducibility_records/`](reproducibility_records/README.md). The initial
-full run and the final rerun have separate manifests, so the expensive
-Prior estimation is not represented as having been executed twice.
-
-- `initial_full/`: initial full-mode run at commit `98c67da`, including
-  the complete three-city Prior log and original shared-input manifest.
-- `final_rerun/`: final full-mode rerun at commit `8daa7e6`, with both
-  per-version run manifests, shared-input and prior-source manifests,
-  comparison manifests, execution logs, selected CV outputs, environment
-  information, and an inventory of the supplied outputs.
-- `legacy_2026-07/`: earlier single-version run retained for provenance.
-
-See [the records README](reproducibility_records/README.md) for the precise
-scope, timing, and limitations of the verification. Original absolute
-paths within the archived records are historical metadata.
+The December 2026 full-mode reproduction is documented in
+[`reproducibility_records/run_manifest.csv`](reproducibility_records/run_manifest.csv),
+which consolidates the shared preparation, verified Prior fit, both
+documentary-input reconstructions, blocked CV, comparison and Figure S9.
+Each stage appears once in logical workflow order. The original timestamps,
+source revisions and supporting evidence are described in
+[the records README](reproducibility_records/README.md).
+The July 2026 single-version record is retained for provenance.
 
 ### Repeat the full workflow while retaining a verified Prior
 
@@ -507,32 +499,22 @@ estimation step.
 ## Reproducibility Status
 
 The full-mode two-version workflow was verified on December 3, 2026
-(local time; the final rerun completed December 4 UTC), in two stages:
+(local time; completion on December 4 UTC). The consolidated record includes
+the complete Prior fit at `98c67da` and the remaining stages regenerated
+at `8daa7e6` with the verified Prior.
 
-1. `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all` at commit
-   [98c67da](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/98c67da6cc160f810e0db6770c35e237ae6eef5c)
-   completed the full three-city Prior search and both reconstructions.
-2. `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --reuse-prior`
-   at commit
-   [8daa7e6](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/8daa7e69e41fa8819b520460d2eff0ab0cdceca2)
-   retained the verified Prior and regenerated the other stages, including
-   LME preparation, WorldClim correction, five-block observation-variance
-   CV, both reconstructions, comparison outputs and Figure S9.
-
-All 19 inferred-zero and 18 original worker steps in the final rerun
+All 19 inferred-zero and 18 original worker steps
 completed with zero exit status and no missing expected outputs. The
-nine Prior CSVs were unchanged between the two runs and match the
-reference copies in `Data/par/`. The best penalty values agree with
+nine verified Prior CSVs match the reference copies in `Data/par/`. The best penalty values agree with
 Supplementary Section S6.1. The shared additional observation variance
 was 0.04354844072287205 degrees Celsius squared, and the pooled negative
 log scores at zero and at the selected value were 16.243667998503764 and
 0.2801019111661907, respectively. The primary and sensitivity
 reconstructions produced six and seven clusters, respectively.
 
-The measured initial Prior duration was 13 h 8 min; the final primary
-and sensitivity workers took approximately 46 min 18 s and 1 h 6 min
-8 s. The combined computational cost is about 15 hours, not a single
-continuous-run wall-clock measurement.
+The measured Prior duration was 13 h 8 min; the primary and sensitivity
+workers took approximately 46 min 18 s and 1 h 6 min 8 s. The total
+computational cost is about 15 hours, based on the consolidated record.
 
 The numerical checks and generated-output evidence are recorded in
 [`output_manifest.csv`](output_manifest.csv) and
@@ -541,8 +523,8 @@ A generated output is not automatically a fully verified manuscript item:
 the manifest distinguishes output generation from numerical or visual
 comparison with the manuscript. Figure S9 was redrawn from archived
 reliability bins, rather than independently recomputing its bin summaries.
-The two-stage verification is not a new clean-environment restore test
-of the subsequently supplemented lockfile.
+A new isolated restore of the subsequently supplemented lockfile
+has not been tested.
 
 For a first reproduction, use a fresh checkout and the full command:
 

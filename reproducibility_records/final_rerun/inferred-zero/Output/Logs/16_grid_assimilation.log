@@ -1,302 +1,0 @@
-here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero
-
-載入套件：‘dplyr’
-
-下列物件被遮斷自 ‘package:stats’:
-
-    filter, lag
-
-下列物件被遮斷自 ‘package:base’:
-
-    intersect, setdiff, setequal, union
-
-Additional observation variance (Celsius^2): 0.04354844
-Spatial assimilation location scope: figure6
-LME archive selected: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/LME/lme_annual_1368_1911.rds
-Number of spatial locations to assimilate: 93
-Number of REACHES event years: 541
-Fixed lambdas: lambda1 = 1000, lambda2 = 31.622777, lambda3 = 1000
-
-Spatial assimilation 1/93: location_id = 105, cluster = 1
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 105; elapsed minutes = 0.35
-
-Spatial assimilation 2/93: location_id = 106, cluster = 1
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 106; elapsed minutes = 0.66
-
-Spatial assimilation 3/93: location_id = 124, cluster = 1
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 124; elapsed minutes = 1.05
-
-Spatial assimilation 4/93: location_id = 125, cluster = 1
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 125; elapsed minutes = 1.39
-
-Spatial assimilation 5/93: location_id = 143, cluster = 1
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 143; elapsed minutes = 1.8
-
-Spatial assimilation 6/93: location_id = 144, cluster = 1
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 144; elapsed minutes = 2.16
-
-Spatial assimilation 7/93: location_id = 44, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 44; elapsed minutes = 2.55
-
-Spatial assimilation 8/93: location_id = 45, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 45; elapsed minutes = 2.82
-
-Spatial assimilation 9/93: location_id = 63, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 63; elapsed minutes = 3.13
-
-Spatial assimilation 10/93: location_id = 82, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 82; elapsed minutes = 3.45
-
-Spatial assimilation 11/93: location_id = 83, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 83; elapsed minutes = 3.78
-
-Spatial assimilation 12/93: location_id = 101, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 101; elapsed minutes = 4.11
-
-Spatial assimilation 13/93: location_id = 102, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 102; elapsed minutes = 4.46
-
-Spatial assimilation 14/93: location_id = 103, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 103; elapsed minutes = 4.83
-
-Spatial assimilation 15/93: location_id = 120, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 120; elapsed minutes = 5.16
-
-Spatial assimilation 16/93: location_id = 121, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 121; elapsed minutes = 5.49
-
-Spatial assimilation 17/93: location_id = 122, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 122; elapsed minutes = 5.87
-
-Spatial assimilation 18/93: location_id = 123, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 123; elapsed minutes = 6.23
-
-Spatial assimilation 19/93: location_id = 137, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 137; elapsed minutes = 6.55
-
-Spatial assimilation 20/93: location_id = 138, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 138; elapsed minutes = 6.86
-
-Spatial assimilation 21/93: location_id = 139, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 139; elapsed minutes = 7.2
-
-Spatial assimilation 22/93: location_id = 140, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 140; elapsed minutes = 7.57
-
-Spatial assimilation 23/93: location_id = 141, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 141; elapsed minutes = 7.98
-
-Spatial assimilation 24/93: location_id = 142, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 142; elapsed minutes = 8.36
-
-Spatial assimilation 25/93: location_id = 156, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 156; elapsed minutes = 8.72
-
-Spatial assimilation 26/93: location_id = 157, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 157; elapsed minutes = 9.05
-
-Spatial assimilation 27/93: location_id = 158, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 158; elapsed minutes = 9.41
-
-Spatial assimilation 28/93: location_id = 159, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 159; elapsed minutes = 9.76
-
-Spatial assimilation 29/93: location_id = 160, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 160; elapsed minutes = 10.13
-
-Spatial assimilation 30/93: location_id = 161, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 161; elapsed minutes = 10.52
-
-Spatial assimilation 31/93: location_id = 162, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 162; elapsed minutes = 10.9
-
-Spatial assimilation 32/93: location_id = 176, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 176; elapsed minutes = 11.26
-
-Spatial assimilation 33/93: location_id = 177, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 177; elapsed minutes = 11.66
-
-Spatial assimilation 34/93: location_id = 178, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 178; elapsed minutes = 12.02
-
-Spatial assimilation 35/93: location_id = 179, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 179; elapsed minutes = 12.4
-
-Spatial assimilation 36/93: location_id = 195, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 195; elapsed minutes = 12.86
-
-Spatial assimilation 37/93: location_id = 196, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 196; elapsed minutes = 13.36
-
-Spatial assimilation 38/93: location_id = 197, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 197; elapsed minutes = 13.76
-
-Spatial assimilation 39/93: location_id = 215, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 215; elapsed minutes = 14.34
-
-Spatial assimilation 40/93: location_id = 216, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 216; elapsed minutes = 14.82
-
-Spatial assimilation 41/93: location_id = 235, cluster = 2
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 235; elapsed minutes = 15.39
-
-Spatial assimilation 42/93: location_id = 64, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 64; elapsed minutes = 15.69
-
-Spatial assimilation 43/93: location_id = 65, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 65; elapsed minutes = 15.99
-
-Spatial assimilation 44/93: location_id = 66, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 66; elapsed minutes = 16.28
-
-Spatial assimilation 45/93: location_id = 84, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 84; elapsed minutes = 16.61
-
-Spatial assimilation 46/93: location_id = 85, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 85; elapsed minutes = 16.95
-
-Spatial assimilation 47/93: location_id = 86, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 86; elapsed minutes = 17.26
-
-Spatial assimilation 48/93: location_id = 104, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 104; elapsed minutes = 17.62
-
-Spatial assimilation 49/93: location_id = 180, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 180; elapsed minutes = 18.05
-
-Spatial assimilation 50/93: location_id = 181, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 181; elapsed minutes = 18.44
-
-Spatial assimilation 51/93: location_id = 201, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 201; elapsed minutes = 18.85
-
-Spatial assimilation 52/93: location_id = 220, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 220; elapsed minutes = 19.34
-
-Spatial assimilation 53/93: location_id = 239, cluster = 3
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 239; elapsed minutes = 19.9
-
-Spatial assimilation 54/93: location_id = 198, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 198; elapsed minutes = 20.27
-
-Spatial assimilation 55/93: location_id = 199, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 199; elapsed minutes = 20.69
-
-Spatial assimilation 56/93: location_id = 200, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 200; elapsed minutes = 21.07
-
-Spatial assimilation 57/93: location_id = 217, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 217; elapsed minutes = 21.47
-
-Spatial assimilation 58/93: location_id = 218, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 218; elapsed minutes = 21.88
-
-Spatial assimilation 59/93: location_id = 219, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 219; elapsed minutes = 22.36
-
-Spatial assimilation 60/93: location_id = 236, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 236; elapsed minutes = 22.94
-
-Spatial assimilation 61/93: location_id = 237, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 237; elapsed minutes = 23.44
-
-Spatial assimilation 62/93: location_id = 238, cluster = 4
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 238; elapsed minutes = 24.01
-
-Spatial assimilation 63/93: location_id = 43, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 43; elapsed minutes = 24.32
-
-Spatial assimilation 64/93: location_id = 59, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 59; elapsed minutes = 24.58
-
-Spatial assimilation 65/93: location_id = 60, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 60; elapsed minutes = 24.86
-
-Spatial assimilation 66/93: location_id = 61, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 61; elapsed minutes = 25.14
-
-Spatial assimilation 67/93: location_id = 62, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 62; elapsed minutes = 25.46
-
-Spatial assimilation 68/93: location_id = 77, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 77; elapsed minutes = 25.72
-
-Spatial assimilation 69/93: location_id = 78, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 78; elapsed minutes = 25.97
-
-Spatial assimilation 70/93: location_id = 79, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 79; elapsed minutes = 26.23
-
-Spatial assimilation 71/93: location_id = 80, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 80; elapsed minutes = 26.58
-
-Spatial assimilation 72/93: location_id = 81, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 81; elapsed minutes = 26.91
-
-Spatial assimilation 73/93: location_id = 97, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 97; elapsed minutes = 27.18
-
-Spatial assimilation 74/93: location_id = 98, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 98; elapsed minutes = 27.44
-
-Spatial assimilation 75/93: location_id = 99, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 99; elapsed minutes = 27.75
-
-Spatial assimilation 76/93: location_id = 100, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 100; elapsed minutes = 28.11
-
-Spatial assimilation 77/93: location_id = 117, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 117; elapsed minutes = 28.39
-
-Spatial assimilation 78/93: location_id = 118, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 118; elapsed minutes = 28.69
-
-Spatial assimilation 79/93: location_id = 119, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 119; elapsed minutes = 28.99
-
-Spatial assimilation 80/93: location_id = 136, cluster = 5
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 136; elapsed minutes = 29.33
-
-Spatial assimilation 81/93: location_id = 6, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 6; elapsed minutes = 29.59
-
-Spatial assimilation 82/93: location_id = 25, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 25; elapsed minutes = 29.88
-
-Spatial assimilation 83/93: location_id = 46, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 46; elapsed minutes = 30.15
-
-Spatial assimilation 84/93: location_id = 48, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 48; elapsed minutes = 30.44
-
-Spatial assimilation 85/93: location_id = 67, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 67; elapsed minutes = 30.74
-
-Spatial assimilation 86/93: location_id = 87, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 87; elapsed minutes = 31.05
-
-Spatial assimilation 87/93: location_id = 174, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 174; elapsed minutes = 31.62
-
-Spatial assimilation 88/93: location_id = 175, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 175; elapsed minutes = 32.05
-
-Spatial assimilation 89/93: location_id = 193, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 193; elapsed minutes = 32.61
-
-Spatial assimilation 90/93: location_id = 194, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 194; elapsed minutes = 33.13
-
-Spatial assimilation 91/93: location_id = 240, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 240; elapsed minutes = 33.69
-
-Spatial assimilation 92/93: location_id = 258, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 258; elapsed minutes = 34.25
-
-Spatial assimilation 93/93: location_id = 259, cluster = 6
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Completed location_id 259; elapsed minutes = 34.81
-
-Saved spatial posterior mean: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Assimilation/assimilated_posterior_lme_grid_mean.csv
-Saved spatial posterior variance: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Assimilation/assimilated_posterior_lme_grid_variance.csv
-Saved spatial diagnostics: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Assimilation/assimilated_posterior_lme_grid_diagnostics.csv
-Saved spatial metadata: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Assimilation/assimilated_posterior_lme_grid_metadata.csv

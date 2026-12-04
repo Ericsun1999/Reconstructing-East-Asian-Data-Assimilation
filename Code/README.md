@@ -1329,7 +1329,7 @@ Figure/
 
 The generated outputs can be compared with the corresponding reference copies when checking the reproduced results.
 
-The December 2026 full-mode verification and verified-Prior rerun are documented in [reproducibility_records/README.md](../reproducibility_records/README.md). The final rerun completed all 37 version-specific steps with zero exit statuses. The earlier complete Prior fit is recorded separately. Figure S9 was rendered from archived bins. The amended lockfile explicitly pins `rnaturalearthdata` 1.0.0.9000; a fresh restore of that amendment is not yet documented.
+The December 2026 full-mode verification is documented in [reproducibility_records/run_manifest.csv](../reproducibility_records/run_manifest.csv). All 37 version-specific steps completed with zero exit statuses. The consolidated manifest includes the verified full Prior fit and the remaining regenerated stages, with original timings and source revisions. Figure S9 was rendered from archived bins. The amended lockfile explicitly pins `rnaturalearthdata` 1.0.0.9000; a fresh restore of that amendment is not yet documented.
 
 The relationship between manuscript items, scripts, inputs, and outputs is documented in:
 

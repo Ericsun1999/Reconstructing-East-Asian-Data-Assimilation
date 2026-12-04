@@ -1,3 +1,0 @@
-estimation_stage,range,process_variance,nugget_variance,total_variance,number_of_event_years,calibration_engine,temperature_input_mode,elapsed_minutes
-pilot,484.82407079508135,0.5250354735062479,0.34143314087577625,0.8664686143820242,411,analytic,original,0.015692516167958578
-calibrated,497.9695836166557,0.7669255968676612,0.35650717086429123,1.1234327677319524,411,analytic,original,0.015692516167958578

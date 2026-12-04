@@ -1,21 +1,0 @@
-here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero
-
-載入套件：‘dplyr’
-
-下列物件被遮斷自 ‘package:stats’:
-
-    filter, lag
-
-下列物件被遮斷自 ‘package:base’:
-
-    intersect, setdiff, setequal, union
-
-Nonparametric Kernel Methods for Mixed Datatypes (version 0.60-18)
-[vignette("np_faq",package="np") provides answers to frequently asked questions]
-[vignette("np",package="np") an overview]
-[vignette("entropy_np",package="np") an overview of entropy-based methods]
-Figure 7--8 inputs selected from: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/REACHES
-Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   All Figure 7--8 panels and numerical outputs were saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Figure7-8
-警告訊息：
-1: 套件 ‘ggplot2’ 是用 R 版本 4.3.3 來建造的 
-2: 套件 ‘np’ 是用 R 版本 4.3.3 來建造的 
