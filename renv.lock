@@ -2761,6 +2761,27 @@
       "Maintainer": "Philippe Massicotte <pmassicotte@hotmail.com>",
       "Repository": "CRAN"
     },
+    "rnaturalearthdata": {
+      "Package": "rnaturalearthdata",
+      "Version": "1.0.0.9000",
+      "Source": "GitHub",
+      "Title": "World Vector Map Data from Natural Earth Used in 'rnaturalearth'",
+      "License": "CC0",
+      "Depends": [
+        "R (>= 3.1.1)"
+      ],
+      "Suggests": [
+        "knitr (>= 1.12.3)",
+        "testthat (>= 0.9.1)"
+      ],
+      "NeedsCompilation": "no",
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteUsername": "ropensci",
+      "RemoteRepo": "rnaturalearthdata",
+      "RemoteRef": "ff4d891f74265473ae2c936dcfeb0c9afeac6631",
+      "RemoteSha": "ff4d891f74265473ae2c936dcfeb0c9afeac6631"
+    },
     "rprojroot": {
       "Package": "rprojroot",
       "Version": "2.1.0",
