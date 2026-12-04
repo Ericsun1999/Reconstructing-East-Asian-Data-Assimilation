@@ -1,0 +1,25 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Figure 9(a)--(c) parameter inputs selected from: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Prior
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Figure9/Figure9a.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Figure9/Figure9b.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Figure9/Figure9c.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS4a.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS4b.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS4c.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS5a.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS5b.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS5c.png
+Completed Figure 9, Figure S4, and Figure S5.
+警告訊息：
+套件 ‘ggplot2’ 是用 R 版本 4.3.3 來建造的 

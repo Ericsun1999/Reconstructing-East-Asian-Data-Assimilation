@@ -1,0 +1,2 @@
+"step_number","step_id","script","start_time","end_time","elapsed_seconds","exit_status","success","missing_outputs","log_file"
+1,"correct_lme_city","Code/DataPreparation/prepare_worldclim_bias_correction.R","2026-12-03 23:05:12 UTC","2026-12-03 23:05:17 UTC",5.00876808166504,0,TRUE,"","Output/Logs/01_correct_lme_city.log"

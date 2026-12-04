@@ -1,0 +1,2 @@
+input_mode,stage,source_md5,calibration_md5,kriging_metadata_md5,projection_method,extra_observation_variance,measurement_mc_size,copied_files,captured_at
+augmented,city,313de74cd2cba6ad5f85ca20843b9500,ee293c29225dbd60153230327f2d2223,bc25e8248c2f7a6509cb6f28a6752128,empirical_reference_joint_mc_v1,0.04354844072287205,100000,9,2026-12-03 17:53:18.663177

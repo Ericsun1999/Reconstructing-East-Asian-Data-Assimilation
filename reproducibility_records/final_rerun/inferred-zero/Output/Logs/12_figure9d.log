@@ -1,0 +1,39 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Nonparametric Kernel Methods for Mixed Datatypes (version 0.60-18)
+[vignette("np_faq",package="np") provides answers to frequently asked questions]
+[vignette("np",package="np") an overview]
+[vignette("entropy_np",package="np") an overview of entropy-based methods]
+Additional observation variance (Celsius^2): 0.04354844
+Figure 9(d) input mode: generated
+REACHES input selected from: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/REACHES
+Prior parameters selected from: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Prior
+Latent REACHES process variance: 0.443263
+
+Processing HongKong...
+Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Saved figure: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS5d.png
+Saved annual assimilation diagnostics: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Assimilation/assimilation_HongKong.csv
+
+Processing Shanghai...
+Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Saved figure: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS4d.png
+Saved annual assimilation diagnostics: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Assimilation/assimilation_Shanghai.csv
+
+Processing Beijing...
+Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 |Multistart 1 of 1 /Multistart 1 of 1 |Multistart 1 of 1 |                   Saved figure: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Figure9/Figure9d.png
+Saved annual assimilation diagnostics: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Assimilation/assimilation_Beijing.csv
+
+Completed Figure 9(d), Figure S4(d), and Figure S5(d).
+All assimilation diagnostics were saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/Assimilation
+警告訊息：
+1: 套件 ‘np’ 是用 R 版本 4.3.3 來建造的 
+2: 套件 ‘ggplot2’ 是用 R 版本 4.3.3 來建造的 

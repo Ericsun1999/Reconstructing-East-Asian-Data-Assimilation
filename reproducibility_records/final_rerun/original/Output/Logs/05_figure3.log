@@ -1,0 +1,20 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/original
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Figure 3 input selected: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Intermediate/LME/WorldClim_Corrected/lme_city3_annual_1368_1911.csv
+Figure 3 panel a for Beijing saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure3/Figure3(a).png
+Figure 3 panel b for Shanghai saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure3/Figure3(b).png
+Figure 3 panel c for Hong Kong saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure3/Figure3(c).png
+All Figure 3 panels were saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure3
+Figure 3 plotting data were saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure3/Figure3_plot_data.csv
+警告訊息：
+套件 ‘ggplot2’ 是用 R 版本 4.3.3 來建造的 

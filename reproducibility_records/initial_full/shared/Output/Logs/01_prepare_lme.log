@@ -1,0 +1,43 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/shared
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+載入需要的套件：nlme
+
+載入套件：‘nlme’
+
+下列物件被遮斷自 ‘package:dplyr’:
+
+    collapse
+
+This is mgcv 1.8-42. For overview type 'help("mgcv-package")'.
+Using raw LME files from: /Users/admin/Reproduction-Test/Output/Reconstructions/shared/Data/LME data
+Processing a1 (1/13)...
+Processing a2 (2/13)...
+Processing a3 (3/13)...
+Processing a4 (4/13)...
+Processing a5 (5/13)...
+Processing a6 (6/13)...
+Processing a7 (7/13)...
+Processing a8 (8/13)...
+Processing a9 (9/13)...
+Processing a10 (10/13)...
+Processing a11 (11/13)...
+Processing a12 (12/13)...
+Processing a13 (13/13)...
+Saved annual LME archive: /Users/admin/Reproduction-Test/Output/Reconstructions/shared/Output/Intermediate/LME/lme_annual_1368_1911.rds
+Array dimensions: 266 x 544 x 13 (locations x years x members)
+Saved ensemble mean: /Users/admin/Reproduction-Test/Output/Reconstructions/shared/Output/Intermediate/LME/lme_ensemble_mean_1368_1911.csv
+Saved annual diagnostics: /Users/admin/Reproduction-Test/Output/Reconstructions/shared/Output/Intermediate/LME/lme_annual_diagnostics.csv
+Saved three-city LME archive: /Users/admin/Reproduction-Test/Output/Reconstructions/shared/Output/Intermediate/LME/lme_city3_annual_1368_1911.rds
+Saved three-city long-format data: /Users/admin/Reproduction-Test/Output/Reconstructions/shared/Output/Intermediate/LME/lme_city3_annual_1368_1911.csv
+Saved three-city ensemble means: /Users/admin/Reproduction-Test/Output/Reconstructions/shared/Output/Intermediate/LME/lme_city3_ensemble_mean_1368_1911.csv
+Saved interpolation diagnostics: /Users/admin/Reproduction-Test/Output/Reconstructions/shared/Output/Intermediate/LME/lme_city3_interpolation_diagnostics.csv

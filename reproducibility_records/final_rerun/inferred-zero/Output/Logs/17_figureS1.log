@@ -1,0 +1,41 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+載入需要的套件：splines
+載入需要的套件：fds
+載入需要的套件：rainbow
+載入需要的套件：MASS
+
+載入套件：‘MASS’
+
+下列物件被遮斷自 ‘package:dplyr’:
+
+    select
+
+載入需要的套件：pcaPP
+載入需要的套件：RCurl
+載入需要的套件：deSolve
+
+載入套件：‘fda’
+
+下列物件被遮斷自 ‘package:graphics’:
+
+    matplot
+
+Figure S1 inputs selected from the generated input set.
+Figure S1 will use 6 Figure 6 clusters (IDs: 1, 2, 3, 4, 5, 6). Expected separate panel count: 18.
+Saved 18 separate Figure S1 panels under: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS1_panels
+Saved Figure S1 cluster assignments: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/FigureS1/FigureS1_cluster_assignments.csv
+Saved Figure S1 diagnostics: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/FigureS1/FigureS1_diagnostics.csv
+警告訊息：
+於 eval(ei, envir)：
+  Some Figure S1 curves exceed the shared y-axis limits. Data range: [-0.801, 0.394].

@@ -1,0 +1,35 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+# A tibble: 1 × 11
+  source              temperature_file precipitation_file observed_temperature…¹
+  <chr>               <chr>            <chr>                               <int>
+1 annual_precipitati… /Users/admin/Re… /Users/admin/Repr…                  12805
+# ℹ abbreviated name: ¹​observed_temperature_records
+# ℹ 7 more variables: observed_temperature_site_years <int>,
+#   precipitation_site_years <int>, inferred_zero_site_years <int>,
+#   augmented_temperature_records <int>, augmented_site_years <int>,
+#   observed_informative_years <int>, augmented_informative_years <int>
+# A tibble: 5 × 7
+  block     observed_temperature…¹ observed_temperature…² inferred_zero_site_y…³
+  <chr>                      <int>                  <int>                  <int>
+1 1368-1500                   1098                    870                   2017
+2 1501-1600                   1800                   1588                   4135
+3 1601-1700                   3339                   2912                   6027
+4 1701-1800                   1850                   1679                   4794
+5 1801-1911                   4718                   4029                   8050
+# ℹ abbreviated names: ¹​observed_temperature_records,
+#   ²​observed_temperature_site_years, ³​inferred_zero_site_years
+# ℹ 3 more variables: augmented_temperature_records <int>,
+#   augmented_site_years <int>, informative_years <int>
+Augmented REACHES data saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Intermediate/REACHES/temperature_site_year_augmented.csv
+The original temperature spreadsheet was not modified.

@@ -1,0 +1,8 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/shared
+Historical LAND-only native-grid spline RMSE (pooled, 144 scored land nodes): 0.00024388 C; maximum absolute error: 0.0015199 C
+Historical city spline check max abs difference: 0 C
+Historical / modern specification: modern_and_historical_settings_match
+WorldClim corrections loaded from: /Users/admin/Reproduction-Test/Data/WorldClim/worldclim_offsets_all_269.csv
+Saved three-city corrected LME (13 members, 544 years).
+Saved land-only corrected grid with 144 directly referenced nodes; 122 unavailable nodes excluded.
+Original LME archives are unchanged; no offshore IDW was applied.

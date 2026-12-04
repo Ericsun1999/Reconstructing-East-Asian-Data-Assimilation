@@ -1,0 +1,23 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS2a.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS2b.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS2c.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS2d.png
+Saved: /Users/admin/Reproduction-Test/Output/Reconstructions/inferred-zero/Output/Supplementary/FigureS2e.png
+Completed Figure S2(a)--(e).
+警告訊息：
+1: 套件 ‘ggplot2’ 是用 R 版本 4.3.3 來建造的 
+2: A numeric `legend.position` argument in `theme()` was deprecated in ggplot2
+3.5.0.
+ℹ Please use the `legend.position.inside` argument of `theme()` instead. 

@@ -1,0 +1,18 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/original
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Saved Beijing: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure10/Figure10a.png using 47 common years.
+Saved Shanghai: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure10/Figure10b.png using 57 common years.
+Saved HongKong: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure10/Figure10c.png using 46 common years.
+Completed Figure 10(a), Figure 10(b), and Figure 10(c).
+Full correlation, bias, RMSE, and anomaly metrics saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure10/Figure10_metrics.csv
+警告多於 50 個 (用 warnings() 來顯示最先的 50 個)

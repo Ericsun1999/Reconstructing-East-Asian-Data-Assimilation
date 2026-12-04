@@ -1,0 +1,2 @@
+"step_number","step_id","script","start_time","end_time","elapsed_seconds","exit_status","success","missing_outputs","log_file"
+1,"prior","Code/Prior.R","2026-12-03 07:54:26 UTC","2026-12-03 21:02:26 UTC",47279.5034108162,0,TRUE,"","Output/Logs/01_prior.log"

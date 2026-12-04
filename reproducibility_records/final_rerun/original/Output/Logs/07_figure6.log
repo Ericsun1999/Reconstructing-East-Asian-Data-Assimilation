@@ -1,0 +1,68 @@
+here() starts at /Users/admin/Reproduction-Test/Output/Reconstructions/original
+
+載入套件：‘dplyr’
+
+下列物件被遮斷自 ‘package:stats’:
+
+    filter, lag
+
+下列物件被遮斷自 ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE
+載入需要的套件：splines
+載入需要的套件：fds
+載入需要的套件：rainbow
+載入需要的套件：MASS
+
+載入套件：‘MASS’
+
+下列物件被遮斷自 ‘package:dplyr’:
+
+    select
+
+載入需要的套件：pcaPP
+載入需要的套件：RCurl
+載入需要的套件：deSolve
+
+載入套件：‘fda’
+
+下列物件被遮斷自 ‘package:graphics’:
+
+    matplot
+
+Package 'mclust' version 6.0.0
+Type 'citation("mclust")' for citing this R package in publications.
+
+載入套件：‘maps’
+
+下列物件被遮斷自 ‘package:mclust’:
+
+    map
+
+Figure 6 input selected: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Intermediate/REACHES/reaches_kriging_lme_grid_mean.csv
+# A tibble: 2 × 7
+  source        average_yearly_mean average_yearly_median median_proportion_ne…¹
+  <chr>                       <dbl>                 <dbl>                  <dbl>
+1 B-spline fit…              -0.907                -0.915                      1
+2 Raw kriging …              -0.906                -0.902                      1
+# ℹ abbreviated name: ¹​median_proportion_negative
+# ℹ 3 more variables: years_with_all_values_negative <int>,
+#   years_with_no_positive_values <int>, largest_value_after_1600 <dbl>
+# A tibble: 1 × 3
+  mean_rmse maximum_rmse overall_maximum_difference
+      <dbl>        <dbl>                      <dbl>
+1     0.496         1.01                       2.36
+# A tibble: 2 × 7
+  period         number_of_records mean_level median_level proportion_negative
+  <chr>                      <int>      <dbl>        <dbl>               <dbl>
+1 1600 and later              9919      -1.31           -2               0.868
+2 Before 1600                 2886      -1.06           -1               0.793
+# ℹ 2 more variables: proportion_zero <dbl>, proportion_positive <dbl>
+BIC selected 7 clusters. Figure 6 is using 7 clusters under cluster_selection_mode = "bic".
+All Figure 6 panels, BIC values, and cluster assignments were saved to: /Users/admin/Reproduction-Test/Output/Reconstructions/original/Output/Figure6
+警告訊息：
+1: 套件 ‘sf’ 是用 R 版本 4.3.3 來建造的 
+2: 套件 ‘rnaturalearth’ 是用 R 版本 4.3.3 來建造的 
+3: 套件 ‘ggplot2’ 是用 R 版本 4.3.3 來建造的 
