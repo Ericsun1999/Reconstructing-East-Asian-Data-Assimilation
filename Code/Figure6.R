@@ -26,6 +26,11 @@ here::i_am("Code/Figure6.R")
 library(dplyr)
 library(sf)
 library(rnaturalearth)
+# ne_countries(scale = "medium") uses this optional data package.
+# Declare the dependency explicitly so renv discovers it during status/snapshot.
+if (!requireNamespace("rnaturalearthdata", quietly = TRUE)) {
+  stop("rnaturalearthdata is required for Figure 6. Run renv::restore() first.")
+}
 library(fda)
 library(mclust)
 library(ggplot2)
