@@ -272,6 +272,21 @@ This file reports:
 - missing expected outputs; and
 - corresponding log file.
 
+
+### Complete workflow timing
+
+The versioned controller also writes a consolidated step-level record to
+`Output/Reconstructions/run_manifest.csv` and a wall-clock summary to
+`Output/Reconstructions/run_summary.csv`. The consolidated manifest captures
+the three shared workers, blocked CV, both version workers, four snapshot
+steps, two comparisons, and Figure S9. Each shared worker record is collected
+before it can be overwritten. Reused stages are explicitly marked and are not
+assigned a new computation duration. Worker manifests and logs remain in their
+original workspaces. The records are updated as stages finish; the summary
+identifies an unsuccessful or interrupted execution rather than implying success.
+A first full run in a fresh checkout is recommended for a complete measured
+record. Do not use smoke-mode timings as manuscript timings.
+
 ## Optional Smoke Test
 
 A faster smoke-test mode is available for checking whether the complete software workflow executes successfully:

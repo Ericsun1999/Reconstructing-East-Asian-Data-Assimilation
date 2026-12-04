@@ -162,6 +162,122 @@ make_link <- function(target, path) {
   invisible(NULL)
 }
 
+# Controller-level execution record. Keep the per-worker manifests intact,
+# but collect each one immediately before a subsequent worker can replace it.
+# Controller-only stages use the same schema and directly measured timings.
+controller_manifest <- file.path(reconstruction_root, "run_manifest.csv")
+controller_summary <- file.path(reconstruction_root, "run_summary.csv")
+controller_records <- NULL
+controller_start <- Sys.time()
+utc_stamp <- function(x) format(x, "%Y-%m-%d %H:%M:%OS3 UTC", tz = "UTC")
+
+atomic_csv <- function(data, path) {
+  if (is_link(path)) stop("Refusing to overwrite linked manifest: ", path)
+  tmp <- tempfile(pattern = ".manifest-", tmpdir = dirname(path))
+  on.exit(unlink(tmp), add = TRUE)
+  utils::write.csv(data, tmp, row.names = FALSE, na = "")
+  if (!file.rename(tmp, path)) stop("Cannot finalize manifest: ", path)
+}
+
+append_controller_rows <- function(rows, workspace, execution = "executed",
+                                   notes = "") {
+  required <- c("step_number", "step_id", "script", "start_time", "end_time",
+                "elapsed_seconds", "exit_status", "success",
+                "missing_outputs", "log_file")
+  if (!nrow(rows) || !all(required %in% names(rows))) {
+    stop("Invalid worker timing record for ", workspace)
+  }
+  rows <- rows[required]
+  offset <- if (is.null(controller_records)) 0L else nrow(controller_records)
+  rows$step_number <- offset + seq_len(nrow(rows))
+  rows$log_file <- ifelse(
+    is.na(rows$log_file) | !nzchar(rows$log_file), "",
+    file.path("Output", "Reconstructions", workspace, rows$log_file)
+  )
+  rows$workspace <- workspace
+  rows$execution <- execution
+  rows$notes <- notes
+  controller_records <<- rbind(controller_records, rows)
+  atomic_csv(controller_records, controller_manifest)
+  invisible(NULL)
+}
+
+controller_row <- function(id, script, start = NA, end = NA,
+                           elapsed = NA_real_, status = NA_integer_,
+                           success = TRUE) {
+  data.frame(
+    step_number = 1L, step_id = id, script = script,
+    start_time = if (is.na(start)) "" else utc_stamp(start),
+    end_time = if (is.na(end)) "" else utc_stamp(end),
+    elapsed_seconds = elapsed, exit_status = status, success = success,
+    missing_outputs = "", log_file = "", stringsAsFactors = FALSE
+  )
+}
+
+record_reused <- function(id, script, workspace, notes) {
+  append_controller_rows(controller_row(id, script), workspace,
+                         "reused", notes)
+}
+
+record_controller_step <- function(id, script, workspace, expr) {
+  start <- Sys.time()
+  tick <- proc.time()[["elapsed"]]
+  err <- NULL
+  value <- tryCatch(force(expr), error = function(e) {
+    err <<- e
+    NULL
+  })
+  end <- Sys.time()
+  elapsed <- proc.time()[["elapsed"]] - tick
+  append_controller_rows(
+    controller_row(id, script, start, end, elapsed,
+                   if (is.null(err)) 0L else NA_integer_, is.null(err)),
+    workspace, "executed",
+    if (is.null(err)) "" else conditionMessage(err)
+  )
+  if (!is.null(err)) stop(err)
+  invisible(value)
+}
+
+run_worker_recorded <- function(workspace, args) {
+  name <- basename(workspace)
+  path <- file.path(workspace, "Output", "Logs", "run_manifest.csv")
+  # Never ingest a stale manifest if a new worker fails before step one.
+  if (is_link(path)) stop("Unexpected linked worker manifest: ", path)
+  if (file.exists(path) && !file.remove(path)) {
+    stop("Could not reset worker manifest: ", path)
+  }
+  start <- Sys.time()
+  tick <- proc.time()[["elapsed"]]
+  err <- NULL
+  tryCatch(run_in_workspace(workspace, args), error = function(e) {
+    err <<- e
+  })
+  if (file.exists(path)) {
+    rows <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+    append_controller_rows(rows, name)
+    if (!is.null(err) && all(rows$success %in% TRUE)) {
+      append_controller_rows(
+        controller_row("worker_failure", "Code/Workflow/run_single_version.R",
+                       start, Sys.time(), proc.time()[["elapsed"]] - tick,
+                       NA_integer_, FALSE),
+        name, notes = conditionMessage(err)
+      )
+    }
+  } else {
+    append_controller_rows(
+      controller_row("worker_failure", "Code/Workflow/run_single_version.R",
+                     start, Sys.time(), proc.time()[["elapsed"]] - tick,
+                     NA_integer_, FALSE),
+      name, notes = if (is.null(err)) "Missing worker manifest" else
+        conditionMessage(err)
+    )
+    if (is.null(err)) stop("Missing worker manifest: ", path)
+  }
+  if (!is.null(err)) stop(err)
+  invisible(NULL)
+}
+
 # Data entries are input-only links; generated results remain in Output/.
 # Ignore legacy Data/Valid snapshots if a local clone still contains them.
 prepare_workspace <- function(name) {
@@ -450,6 +566,13 @@ prepare_shared <- function(rebuild = FALSE, reuse_prior = FALSE) {
   } else NULL
   if (matching && !rebuild && !reuse_prior) {
     message("Reusing the verified independent LME and prior (once).")
+    record_reused("prepare_lme", "Code/DataPreparation/prepare_lme_annual.R",
+                  "shared", "Verified existing shared outputs.")
+    record_reused("correct_lme_city",
+                  "Code/DataPreparation/prepare_worldclim_bias_correction.R",
+                  "shared", "Verified existing shared outputs.")
+    record_reused("prior", "Code/Prior.R", "shared",
+                  "Verified existing shared outputs.")
     return(invisible(NULL))
   }
   # Without a completed manifest, a previous run may have stopped during
@@ -507,7 +630,7 @@ prepare_shared <- function(rebuild = FALSE, reuse_prior = FALSE) {
   }
   for (step in steps) {
     message("\nShared preparation: ", step)
-    run_in_workspace(workspace, paste0("--only=", step))
+    run_worker_recorded(workspace, paste0("--only=", step))
   }
   missing <- file.path(common_root, common_outputs)[
     !file.exists(file.path(common_root, common_outputs))
@@ -554,6 +677,8 @@ prepare_shared <- function(rebuild = FALSE, reuse_prior = FALSE) {
   committed <- TRUE
   if (reuse_prior) {
     unlink(lme_backup, recursive = TRUE)
+    record_reused("prior", "Code/Prior.R", "shared",
+                  "Verified full prior retained; original fit not timed again.")
     message("LME preparation repeated; verified full Prior retained.")
   } else {
     message("Shared prior has been generated ONCE.")
@@ -661,15 +786,20 @@ resolve_variance <- function() {
       REACHES_CV_PROJECTION_METHOD = "empirical_reference_joint_mc_v1",
       REACHES_CV_SHARED_MANIFEST_MD5 = expected_shared_md5
     )
-    run_script_in_workspace(
-      original_workspace, "Code/cv_observation_variance.R", character()
+    record_controller_step(
+      "observation_variance_cv", "Code/cv_observation_variance.R", "original", {
+        run_script_in_workspace(
+          original_workspace, "Code/cv_observation_variance.R", character()
+        )
+        chosen <- read_selection()
+        if (!selection_matches(chosen)) {
+          stop("Original blocked-CV output is missing or inconsistent: ", cv_file)
+        }
+      }
     )
-    chosen <- read_selection()
-    if (!selection_matches(chosen)) {
-      stop("Original blocked-CV output is missing or inconsistent: ",
-           cv_file)
-    }
   } else {
+    record_reused("observation_variance_cv", "Code/cv_observation_variance.R",
+                  "original", "Verified existing blocked CV.")
     message("Reusing verified five-block Original observation-variance CV.")
   }
 
@@ -748,7 +878,7 @@ run_variant <- function(name) {
   )
   message("\nStarting ", name, " full reconstruction ",
           "(shared LME/prior reused; original measurement equation).")
-  run_in_workspace(workspace, "--skip-shared")
+  run_worker_recorded(workspace, "--skip-shared")
 
   manifest_file <- file.path(workspace, "version_manifest.csv")
   result <- data.frame(
@@ -773,10 +903,14 @@ run_variant <- function(name) {
 
   # Full-grid snapshot also contains all three city reconstructions.
   for (stage in c("city", "grid")) {
-    run_script_in_workspace(
-      workspace,
-      "Code/Workflow/snapshot_augmentation_reconstruction.R",
-      c(temperature_mode, stage)
+    record_controller_step(
+      paste0("snapshot_", stage),
+      "Code/Workflow/snapshot_augmentation_reconstruction.R", name, {
+        run_script_in_workspace(
+          workspace, "Code/Workflow/snapshot_augmentation_reconstruction.R",
+          c(temperature_mode, stage)
+        )
+      }
     )
   }
   invisible(NULL)
@@ -814,23 +948,22 @@ compare_versions <- function() {
   Sys.setenv(REACHES_COMPARISON_VERSION_ROOT = reconstruction_root)
   for (stage in c("city", "grid")) {
     message("\nComparing ", stage, " reconstructions ...")
-    previous <- getwd()
-    status <- system2(
-      rscript,
-      args = c(
-        "--vanilla",
-        shQuote(file.path(
-          repository_root,
-          "Code", "Supplementary", "FigureS6-8.R"
-        )),
-        stage
-      ),
-      stdout = "", stderr = "", wait = TRUE
+    record_controller_step(
+      paste0("comparison_", stage), "Code/Supplementary/FigureS6-8.R",
+      file.path("Comparison", stage), {
+        status <- system2(
+          rscript,
+          args = c("--vanilla", shQuote(file.path(
+            repository_root, "Code", "Supplementary", "FigureS6-8.R"
+          )), stage),
+          stdout = "", stderr = "", wait = TRUE
+        )
+        if (!identical(as.integer(status), 0L)) {
+          stop("Comparison failed for ", stage,
+               "; inspect the versioned snapshot manifests.")
+        }
+      }
     )
-    if (!identical(as.integer(status), 0L)) {
-      stop("Comparison failed for ", stage,
-           "; inspect the versioned snapshot manifests.")
-    }
   }
   message("Main figures: ", file.path(
     reconstruction_root, "inferred-zero", "Output"
@@ -862,31 +995,67 @@ build_figure_s9 <- function() {
   invisible(NULL)
 }
 
-if (actions["compare_only"]) {
-  compare_versions()
-} else {
-  prepare_shared(rebuild = "--rebuild-shared" %in% arguments,
-                 reuse_prior = reuse_prior)
-  if (reuse_prior) {
-    # A fresh CV must also refit all five training covariances, not merely
-    # refresh selected_u.csv using cached fold fits.
-    original_workspace <- prepare_workspace("original")
-    clear_generated_contents(file.path(
-      original_workspace, "Output", "Intermediate", "ObservationVariance"
-    ))
-  }
-  if (actions["all"] || actions["variant"]) resolve_variance()
-  if (actions["all"]) {
-    # Clear both variants before rebuilding either, so failed reruns do
-    # not leave an old version appearing comparable to a new one.
-    reset_variant_outputs("inferred-zero")
-    reset_variant_outputs("original")
-    run_variant("inferred-zero")
-    run_variant("original")
-    compare_versions()
-    build_figure_s9()
-  } else if (actions["variant"]) {
-    reset_variant_outputs(requested_variant)
-    run_variant(requested_variant)
+# The summary includes controller overhead and is a real wall-clock
+# measurement. Persist an incomplete status even if execution fails.
+dir.create(reconstruction_root, recursive = TRUE, showWarnings = FALSE)
+for (path in c(controller_manifest, controller_summary)) {
+  if (is_link(path)) stop("Unexpected linked controller manifest: ", path)
+  if (file.exists(path) && !file.remove(path)) {
+    stop("Could not reset controller manifest: ", path)
   }
 }
+controller_tick <- proc.time()[["elapsed"]]
+write_controller_summary <- function(state) {
+  finished <- Sys.time()
+  atomic_csv(data.frame(
+    reproduction_mode = reproduction_mode,
+    arguments = paste(arguments, collapse = " "),
+    start_time = utc_stamp(controller_start),
+    end_time = if (state == "running") "" else utc_stamp(finished),
+    elapsed_seconds = if (state == "running") NA_real_ else
+      proc.time()[["elapsed"]] - controller_tick,
+    status = state,
+    recorded_steps = if (is.null(controller_records)) 0L else
+      nrow(controller_records),
+    stringsAsFactors = FALSE
+  ), controller_summary)
+}
+write_controller_summary("running")
+tryCatch({
+  if (actions["compare_only"]) {
+    compare_versions()
+  } else {
+    prepare_shared(rebuild = "--rebuild-shared" %in% arguments,
+                   reuse_prior = reuse_prior)
+    if (reuse_prior) {
+      # A fresh CV must also refit all five training covariances, not merely
+      # refresh selected_u.csv using cached fold fits.
+      original_workspace <- prepare_workspace("original")
+      clear_generated_contents(file.path(
+        original_workspace, "Output", "Intermediate", "ObservationVariance"
+      ))
+    }
+    if (actions["all"] || actions["variant"]) resolve_variance()
+    if (actions["all"]) {
+      # Clear both variants before rebuilding either, so failed reruns do
+      # not leave an old version appearing comparable to a new one.
+      reset_variant_outputs("inferred-zero")
+      reset_variant_outputs("original")
+      run_variant("inferred-zero")
+      run_variant("original")
+      compare_versions()
+      record_controller_step("figureS9", "Code/Supplementary/FigureS9.py",
+                             "original", build_figure_s9())
+    } else if (actions["variant"]) {
+      reset_variant_outputs(requested_variant)
+      run_variant(requested_variant)
+    }
+  }
+  write_controller_summary("success")
+}, error = function(e) {
+  write_controller_summary("failed")
+  stop(e)
+}, interrupt = function(e) {
+  write_controller_summary("interrupted")
+  stop(e)
+})
