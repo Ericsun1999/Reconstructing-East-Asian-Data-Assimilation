@@ -1344,7 +1344,7 @@ Figure/
 
 The generated outputs can be compared with the corresponding reference copies when checking the reproduced results.
 
-The December 4, 2026 fresh-checkout full-mode run completed all 48 recorded stages, including a new full Prior fit and blocked CV, with zero exit statuses and complete measured timings. The automatically generated [run manifest](../reproducibility_records/run_manifest.csv) and [wall-clock summary](../reproducibility_records/run_summary.csv) record a total runtime of 12 h 41 min 2 s. Figure S9 was rendered from archived bins. The final run used the amended lockfile with `rnaturalearthdata` 1.0.0.9000 and a consistent renv environment on the author's machine.
+The December 4, 2026 fresh-checkout full-mode run completed all 48 recorded stages, including a new full Prior fit and blocked CV, with zero exit statuses and complete measured timings. The automatically generated [run manifest](../reproducibility_records/run_manifest.csv) records the individual stages; the total measured runtime of 12 h 41 min 2 s and verification scope are documented in the [main README](../README.md#reproducibility-status). Figure S9 was rendered from archived bins. The final run used the amended lockfile with `rnaturalearthdata` 1.0.0.9000 and a consistent renv environment on the author's machine.
 
 The relationship between manuscript items, scripts, inputs, and outputs is documented in:
 

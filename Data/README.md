@@ -484,7 +484,7 @@ Output/Reconstructions/original/Output/Logs/run_manifest.csv
 A legacy individual-stage execution instead writes its log and manifest
 to the root-level `Output/Logs/`. The shared manifest records only the
 last separately invoked shared step; its individual logs supplement it.
-See [reproducibility_records/README.md](../reproducibility_records/README.md)
+See [Reproducibility Status](../README.md#reproducibility-status)
 for the archived December 2026 records and their scope.
 
 The relationship between manuscript items, scripts, inputs, and output files is documented in:

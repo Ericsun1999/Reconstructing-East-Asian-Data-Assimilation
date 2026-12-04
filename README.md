@@ -27,11 +27,8 @@ The workflow generates the computational main-text figures (Figures 2–10), Tab
 ├── Figure/                     Reference copies of Figures 2–10 and Figures S1–S9
 ├── Result/                     Archived primary, sensitivity, and comparison results
 ├── renv/                       Project environment infrastructure
-├── reproducibility_records/    Archived verification records and README
+├── reproducibility_records/    Archived execution records
 │   ├── run_manifest.csv        Automatically generated 48-step execution record
-│   ├── run_summary.csv         Actual full-run wall-clock time
-│   ├── Prior_sessionInfo.txt   R session and platform information
-│   ├── README.md               Record provenance and environment
 │   └── legacy_2026-07/          Historical single-version manifest
 ├── .gitignore                  Files and directories excluded from version control
 ├── .Rprofile                   Activates renv for interactive R sessions
@@ -73,7 +70,7 @@ The regenerated figures under `Output/` can be compared with the corresponding r
 
 ## Software Environment
 
-The statistical analysis is implemented in R. Supplementary Figure S9 uses Python and pdfLaTeX/TikZ. The December 2026 verification used R 4.3.1, Python 3.9.6 and TeX Live 2025 (pdfTeX 1.40.28) on macOS 15.3 (x86_64). See [the archived environment and session information](reproducibility_records/README.md).
+The statistical analysis is implemented in R. Supplementary Figure S9 uses Python and pdfLaTeX/TikZ. The December 2026 verification used R 4.3.1, Python 3.9.6 and TeX Live 2025 (pdfTeX 1.40.28) on macOS 15.3 (x86_64). See [Reproducibility Status](#reproducibility-status).
 
 The package versions used by the project are recorded in:
 
@@ -480,15 +477,56 @@ The LME temperature fields are spatially interpolated to the same nominal coordi
 
 The use of common nominal coordinates ensures that the city-specific REACHES, LME, assimilation, and GHCN validation series are evaluated at consistent locations.
 
-## Reproducibility Records
+## Reproducibility Status
 
-The December 4, 2026 full-mode execution is documented by the unmodified,
-automatically generated [run manifest](reproducibility_records/run_manifest.csv)
-and [wall-clock summary](reproducibility_records/run_summary.csv).
-All 48 recorded steps were executed successfully in a single fresh-checkout
-run. See [the records README](reproducibility_records/README.md) for the
-tested revision, environment and scope of verification.
-The July 2026 single-version record is retained for provenance.
+The full-mode two-version workflow was successfully executed from a fresh
+checkout on December 4, 2026 at
+[`3da1616`](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/3da1616c72a183f8fcbbc6ea83941ee76926b2c9),
+using `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all`.
+All 48 recorded stages were executed, with zero exit statuses, complete
+timing records and no missing expected outputs. No previous shared Prior
+or CV results were reused. The unmodified, automatically generated
+[run manifest](reproducibility_records/run_manifest.csv) records the
+start/end times, elapsed seconds, exit statuses and expected-output checks.
+The [July 2026 single-version manifest](reproducibility_records/legacy_2026-07/run_manifest.csv)
+is retained for provenance.
+
+The nine fitted Prior CSVs exactly match the archived reference copies
+in `Data/par/`. The best penalty values agree with Supplementary Section
+S6.1. The shared additional observation variance was
+0.04354844072287205 degrees Celsius squared; the pooled negative log
+scores at zero and at the selected value were 16.243667998503764 and
+0.2801019111661907, respectively. The primary and sensitivity
+reconstructions produced six and seven clusters.
+
+The measured wall-clock time was **12 h 41 min 2 s** (45,662.003 seconds),
+including 10 h 56 min 15 s for the full Prior fit. The controller started
+at 2026-12-04 08:19:58.498 UTC and ended at 2026-12-04 21:01:00.570 UTC.
+
+The execution environment was R 4.3.1, Python 3.9.6, TeX Live 2025
+(pdfTeX 1.40.28), and macOS 15.3 (x86_64). The amended `renv.lock`
+includes `rnaturalearthdata` 1.0.0.9000; `renv::status()` reported no
+issues. No tracked source changes were reported; the only untracked file
+was the automatically generated `renv/.gitignore`. A cache-free
+installation on another machine was not tested.
+
+All 153 PNG/JPEG outputs common to the preceding full-mode verification
+and this fresh run were pixel-identical. Numerical CSV outputs agreed to
+numerical tolerance apart from execution times and provenance metadata.
+The numerical and generated-output verification scope is described in
+[`output_manifest.csv`](output_manifest.csv).
+This comparison does not imply that every archived reference figure was
+byte-identical or independently compared with the manuscript.
+The reference figures in `Figure/` and `Result/` were retained after author
+review. Figure S9 matched the supplied reference PDF when rendered at
+180 dpi; the workflow redraws the archived reliability bins rather than
+independently recomputing them.
+
+For a first reproduction, use a fresh checkout and the full command:
+
+```bash
+REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
+```
 
 ### Repeat the full workflow while retaining a verified Prior
 
@@ -513,44 +551,6 @@ incompatible prior is an error, not permission to bypass checks.
 Figure S9 is redrawn from its archived reliability bins, as in a normal
 `--all` run. This is a repeat verification, not a clean run of every
 estimation step.
-
-## Reproducibility Status
-
-The full-mode two-version workflow was successfully executed from a fresh
-checkout on December 4, 2026 at
-[`3da1616`](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/3da1616c72a183f8fcbbc6ea83941ee76926b2c9),
-using `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all`.
-All 48 recorded stages were executed, with zero exit statuses, complete
-timing records and no missing expected outputs. No previous shared Prior
-or CV results were reused.
-
-The nine fitted Prior CSVs exactly match the archived reference copies
-in `Data/par/`. The best penalty values agree with Supplementary Section
-S6.1. The shared additional observation variance was
-0.04354844072287205 degrees Celsius squared; the pooled negative log
-scores at zero and at the selected value were 16.243667998503764 and
-0.2801019111661907, respectively. The primary and sensitivity
-reconstructions produced six and seven clusters.
-
-The measured wall-clock time was **12 h 41 min 2 s** (45,662.003 seconds),
-including 10 h 56 min 15 s for the full Prior fit.
-
-All 153 PNG/JPEG outputs common to the preceding full-mode verification
-and this fresh run were pixel-identical. Numerical CSV outputs agreed to
-numerical tolerance apart from execution times and provenance metadata.
-The numerical and generated-output verification scope is described in
-[`output_manifest.csv`](output_manifest.csv) and
-[`reproducibility_records/`](reproducibility_records/README.md).
-This comparison does not imply that every archived reference figure was
-byte-identical or independently compared with the manuscript.
-Figure S9 was redrawn from archived reliability bins rather than
-independently recomputing them.
-
-For a first reproduction, use a fresh checkout and the full command:
-
-```bash
-REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
-```
 
 ## Citation
 
