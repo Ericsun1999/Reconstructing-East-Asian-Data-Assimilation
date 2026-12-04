@@ -556,7 +556,11 @@ The previous single-version software archive (v1.0.2) is available on Zenodo:
 
 [https://doi.org/10.5281/zenodo.21878086](https://doi.org/10.5281/zenodo.21878086)
 
-The verified two-version code is being prepared for version 2.0.0. The version-specific DOI and release date will be added after the new archive is created; the previous DOI does not identify the current code.
+The version-specific DOI reserved for the forthcoming v2.0.0 archive is:
+
+[https://doi.org/10.5281/zenodo.24814254](https://doi.org/10.5281/zenodo.24814254)
+
+This DOI will become active when the Zenodo draft is published. The previous DOI identifies v1.0.2, not the current code.
 
 ## License
 
