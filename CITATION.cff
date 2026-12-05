@@ -17,8 +17,8 @@ authors:
   given-names: "Hsin-Cheng"
   orcid: "https://orcid.org/0000-0002-5613-349X"
 title: "Reconstructing East Asian Temperatures from 1368 to 1911 Using Historical Documents, Climate Models, and Data Assimilation"
-version: "2.0.0"
-doi: "10.5281/zenodo.24814254"
+version: "2.0.1"
+doi: "10.5281/zenodo.24850288"
 date-released: 2026-12-04
 repository-code: "https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation"
 url: "https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation"

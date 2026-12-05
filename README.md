@@ -535,6 +535,8 @@ stored separately. These exports require no new statistical estimation.
 
 ## Reproducibility Status
 
+Version v2.0.1 adds manuscript-numbered reference CSVs and documentation to v2.0.0. Analysis scripts, input data, numerical results, figures, the locked R package environment and the original execution manifest are unchanged. The full-mode verification below predates this documentation-only update; the analysis was not rerun for v2.0.1.
+
 The full-mode two-version workflow was successfully executed from a fresh
 checkout on December 4, 2026 at
 [`3da1616`](https://github.com/Ericsun1999/Reconstructing-East-Asian-Data-Assimilation/commit/3da1616c72a183f8fcbbc6ea83941ee76926b2c9),
@@ -613,15 +615,17 @@ estimation step.
 Software citation metadata are provided in
 [`CITATION.cff`](CITATION.cff).
 
-The previous single-version software archive (v1.0.2) is available on Zenodo:
+The version-specific Zenodo DOI for v2.0.1 is:
 
-[https://doi.org/10.5281/zenodo.21878086](https://doi.org/10.5281/zenodo.21878086)
+[https://doi.org/10.5281/zenodo.24850288](https://doi.org/10.5281/zenodo.24850288)
 
-The version-specific Zenodo DOI for v2.0.0 is:
+This DOI identifies the v2.0.1 archive once the Zenodo deposit is published.
+Earlier version-specific archives remain available:
 
-[https://doi.org/10.5281/zenodo.24814254](https://doi.org/10.5281/zenodo.24814254)
+- v2.0.0: [10.5281/zenodo.24814254](https://doi.org/10.5281/zenodo.24814254)
+- v1.0.2: [10.5281/zenodo.21878086](https://doi.org/10.5281/zenodo.21878086)
 
-This DOI identifies the v2.0.0 archive once the Zenodo deposit is published. The previous DOI identifies v1.0.2, not the current code.
+Use the v2.0.1 archive for the current manuscript and supplementary table references.
 
 ## License
 
