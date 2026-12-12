@@ -543,7 +543,7 @@ statistical model fits.
 
 Version v2.0.1 adds manuscript-numbered reference CSVs and documentation to v2.0.0. Analysis scripts, input data, numerical results, figures, the locked R package environment and the original execution manifest are unchanged. The full-mode verification below predates this documentation-only update; the analysis was not rerun for v2.0.1.
 
-The post-v2.0.1 update on the main branch extends Table S10 with fitted-prior and calibrated-REACHES intervals. An independent validation using the December 4 full-run intermediates reproduced all 15 rows at the precision of Supplement (5), Table S10. The reference CSVs contain those calculated values, not values transcribed from the manuscript. The new helper is called by Figure 10 in subsequent full runs; the integrated workflow has not yet been rerun. The prior full-run execution manifest remains unchanged.
+The post-v2.0.1 update on the main branch extends Table S10 with fitted-prior and calibrated-REACHES intervals. An independent validation using the December 4 full-run intermediates reproduced all 15 rows at the precision of Supplement (5), Table S10. A subsequent standalone execution of the new helper for both documentary versions reproduced all 15 rows at manuscript precision. The reference CSVs contain the resulting calculated values, not values transcribed from the manuscript. The helper is called by Figure 10 in subsequent full runs; the entire integrated workflow has not been rerun. The prior full-run execution manifest remains unchanged.
 
 The full-mode two-version workflow was successfully executed from a fresh
 checkout on December 4, 2026 at
