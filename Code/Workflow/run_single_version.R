@@ -445,7 +445,8 @@ workflow <- list(
         "Output",
         "Figure10",
         "Figure10_metrics.csv"
-      )
+      ),
+      file.path("Output", "Figure10", "Figure10_interval_comparison.csv")
     )
   ),
   list(

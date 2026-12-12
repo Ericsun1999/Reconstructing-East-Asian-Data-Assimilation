@@ -992,6 +992,8 @@ Inputs:
 Output/Intermediate/Assimilation/assimilation_Beijing.csv
 Output/Intermediate/Assimilation/assimilation_Shanghai.csv
 Output/Intermediate/Assimilation/assimilation_HongKong.csv
+Output/Figure7-8/Figure7-8_quantile_mapping_values.csv
+Output/Intermediate/LME/WorldClim_Corrected/lme_city3_annual_1368_1911.csv
 Data/GHCNv4.xlsx
 ```
 
@@ -1007,6 +1009,7 @@ Output/Figure10/Figure10_city_95pct.csv
 Output/Figure10/Figure10_shared_years.csv
 Output/Figure10/Figure10_shared_year_metrics.csv
 Output/Figure10/Figure10_shared_year_95pct.csv
+Output/Figure10/Figure10_interval_comparison.csv
 ```
 
 The script compares the city-specific reconstructed temperatures with the GHCN instrumental records and reports:
@@ -1027,6 +1030,26 @@ Conditional 95% state-interval coverage uses
 with mean and median interval widths. These are latent-state intervals,
 not predictive intervals for noisy GHCN observations. The summary
 requires freshly generated `Figure9d.R` assimilation files.
+
+The expanded Table S10 is produced by `Code/Analysis/station_interval_validation.R`,
+called automatically by `Figure10.R`. The fitted prior uses the marginal
+variance recursion V[1] = r[1]^2 and V[t] = M[t-1]^2 V[t-1] + r[t]^2,
+with mean +/- 1.96 sqrt(V). Calibrated REACHES maps the kriging
+endpoints Yhat +/- 1.96 SD through the original quantile-mapping functions;
+these are separate from the one-SD bounds plotted in Figures 7--8.
+Assimilation retains the previous qnorm(0.975) convention. The new
+CSV has nine rows per documentary version (three intervals per city),
+with containment counts, denominators, percentages and mean widths for
+both matched-year scopes. The two versions share the same fitted prior.
+The legacy assimilation-only CSVs remain available.
+
+To rerun just the interval comparison from the repository root after a
+completed two-version workflow, without regenerating figures or refitting models:
+
+```bash
+Rscript -e 'source("Code/Analysis/station_interval_validation.R"); for (v in c("original", "inferred-zero")) write_station_interval_comparison(file.path("Output", "Reconstructions", v))'
+```
+
 
 Plotting conventions across Figures 8–10 and Supplementary Figures
 S3–S5: REACHES = firebrick/dashed; LME = deepskyblue/dotted;

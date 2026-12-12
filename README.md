@@ -504,7 +504,7 @@ a directory is in that same directory.
 | Table S7 | [TableS7.csv](Table/Supplementary/TableS7.csv) | `Code/Supplementary/FigureS6-8.R` | `Result/comparison/city_summary.csv` | `Comparison/city/city_summary.csv` |
 | Table S8 | [TableS8.csv](Table/Supplementary/TableS8.csv) | `Code/Supplementary/FigureS6-8.R` | `Result/comparison/grid_by_block.csv` | `Comparison/grid/grid_by_block.csv` and `grid_year_differences.csv` |
 | Table S9 | [TableS9.csv](Table/Supplementary/TableS9.csv) | `Code/Figure10.R` | `Result/<version>/Table/Figure10_city_metrics.csv` and `Figure10_shared_year_metrics.csv` | `<version>/Output/Figure10/Figure10_city_metrics.csv` and `Figure10_shared_year_metrics.csv` |
-| Table S10 | [TableS10.csv](Table/Supplementary/TableS10.csv) | `Code/Figure10.R` | `Result/<version>/Table/Figure10_city_95pct.csv` and `Figure10_shared_year_95pct.csv` | `<version>/Output/Figure10/Figure10_city_95pct.csv` and `Figure10_shared_year_95pct.csv` |
+| Table S10 | [TableS10.csv](Table/Supplementary/TableS10.csv) | `Code/Figure10.R`; `Code/Analysis/station_interval_validation.R` | `Result/<version>/Table/Figure10_interval_comparison.csv` | `<version>/Output/Figure10/Figure10_interval_comparison.csv` |
 
 The CSVs retain numerical precision rather than manuscript display
 rounding. Table 3 reports deviance explained as a fraction (multiply by
@@ -517,7 +517,7 @@ documentary-year and record counts are the CV held-out counts. The four
 later periods have complete original year coverage, so the augmented
 first-period count is 541 minus the later-period counts (130).
 Augmented entries are explicit records plus inferred zeros, and the
-total row sums the five disjoint periods. In a new full run, these
+total row sums the five disjoint periods. The supplementary note additionally reports 8,406 eligible winter-half-year and 3,692 eligible summer-half-year records; these overlapping worksheet counts are manuscript-reported and are not part of the annual Table S3 CSV. In a new full run, these
 values can be obtained directly from the block and yearly augmentation
 summaries.
 
@@ -529,13 +529,21 @@ is the largest block maximum, and its above-one-SD counts are block
 fractions multiplied by counts and rounded to integers.
 Table S9 combines both matched-year scopes and both documentary versions,
 retaining the common LME and prior-only baselines once. Table S10
-converts the containment fraction to a percentage and an integer count
-(fraction times matched years); the numerator and denominator are
-stored separately. These exports require no new statistical estimation.
+combines fitted-prior, calibrated-REACHES and assimilated nominal 95%
+interval comparisons for both documentary versions, retaining the common
+fitted prior once. Counts, denominators, percentages and mean widths are
+stored for both matched-year scopes. The fitted prior uses unconditional
+marginal variance; REACHES maps index-scale endpoints at +/- 1.96 SD
+through the original calibration, without changing the plotted one-SD
+intervals. See [Code/README.md](Code/README.md#figure10r) for the
+standalone interval-comparison command. These exports require no new
+statistical model fits.
 
 ## Reproducibility Status
 
 Version v2.0.1 adds manuscript-numbered reference CSVs and documentation to v2.0.0. Analysis scripts, input data, numerical results, figures, the locked R package environment and the original execution manifest are unchanged. The full-mode verification below predates this documentation-only update; the analysis was not rerun for v2.0.1.
+
+The post-v2.0.1 update on the main branch extends Table S10 with fitted-prior and calibrated-REACHES intervals. An independent validation using the December 4 full-run intermediates reproduced all 15 rows at the precision of Supplement (5), Table S10. The reference CSVs contain those calculated values, not values transcribed from the manuscript. The new helper is called by Figure 10 in subsequent full runs; the integrated workflow has not yet been rerun. The prior full-run execution manifest remains unchanged.
 
 The full-mode two-version workflow was successfully executed from a fresh
 checkout on December 4, 2026 at

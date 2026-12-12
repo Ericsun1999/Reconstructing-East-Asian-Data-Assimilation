@@ -1083,6 +1083,10 @@ if (any(vapply(validation_by_city, nrow, integer(1L)) < 2L)) {
   }
 }
 
+# Expanded Table S10 interval comparisons; Figure 7--8 bounds remain unchanged.
+source(here::here("Code", "Analysis", "station_interval_validation.R"))
+write_station_interval_comparison(here::here())
+
 message(
   "Completed Figure 10(a), Figure 10(b), and Figure 10(c)."
 )
