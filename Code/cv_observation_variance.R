@@ -257,11 +257,8 @@ if (nzchar(only_fold)) {
   }
 }
 
-city_config <- list(
-  HongKong = list(code = "H", long = 114.167, lat = 22.333),
-  Shanghai = list(code = "S", long = 121.433, lat = 31.167),
-  Beijing = list(code = "B", long = 116.283, lat = 39.933)
-)
+source(here::here("Code", "DataPreparation", "station_config.R"))
+city_config <- station_model_config(station_config())
 
 parameter_names <- c(
   "mtB.csv", "muB.csv", "rtB.csv",

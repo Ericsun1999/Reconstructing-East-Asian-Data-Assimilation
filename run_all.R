@@ -367,7 +367,8 @@ dependency_files <- c(
             "worldclim_offsets_all_269.csv"),
   file.path(repository_root, "Data", "LME data",
             paste0("a", 1:13, ".csv.gz")),
-  file.path(repository_root, "renv.lock")
+  file.path(repository_root, "renv.lock"),
+  file.path(repository_root, "Code", "DataPreparation", "station_config.R")
 )
 missing_dependencies <- dependency_files[!file.exists(dependency_files)]
 if ((actions["all"] || actions["variant"] ||

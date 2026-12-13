@@ -470,7 +470,7 @@ The city-specific REACHES and LME analyses use the same nominal GHCN station coo
 |---|---:|---:|
 | Beijing | 116.283 | 39.933 |
 | Shanghai | 121.433 | 31.167 |
-| Hong Kong | 114.167 | 22.333 |
+| Hong Kong Observatory | 114.167 | 22.300 |
 
 REACHES predictions are kriged directly at these coordinates.
 
@@ -540,6 +540,8 @@ standalone interval-comparison command. These exports require no new
 statistical model fits.
 
 ## Reproducibility Status
+
+**Development status (after v2.0.2):** the working branch is undergoing a station-coordinate and GHCN input correction. Hong Kong Observatory replaces King's Park, and the GHCN workbook is now selected by station ID. The archived figures, tables, execution manifest, and version-specific DOI still describe v2.0.2 until the revised model and full workflow have been verified and a new release is published. Do not reuse the previous shared Prior after the input changes.
 
 Version v2.0.1 adds manuscript-numbered reference CSVs and documentation to v2.0.0. Analysis scripts, input data, numerical results, figures, the locked R package environment and the original execution manifest are unchanged. The full-mode verification below predates this documentation-only update; the analysis was not rerun for v2.0.1.
 

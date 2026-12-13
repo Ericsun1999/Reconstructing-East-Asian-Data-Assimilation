@@ -265,35 +265,12 @@ dir.create(
   showWarnings = FALSE
 )
 
-city_config <- list(
-  HongKong = list(
-    code = "H",
-    long = 114.167,
-    lat = 22.333,
-    figure_file = file.path(
-      supplementary_dir,
-      "FigureS5d.png"
-    )
-  ),
-  Shanghai = list(
-    code = "S",
-    long = 121.433,
-    lat = 31.167,
-    figure_file = file.path(
-      supplementary_dir,
-      "FigureS4d.png"
-    )
-  ),
-  Beijing = list(
-    code = "B",
-    long = 116.283,
-    lat = 39.933,
-    figure_file = file.path(
-      figure9_dir,
-      "Figure9d.png"
-    )
-  )
-)
+source(here::here("Code", "DataPreparation", "station_config.R"))
+station_table <- station_config()
+city_config <- station_model_config(station_table)
+city_config$HongKong$figure_file <- file.path(supplementary_dir, "FigureS5d.png")
+city_config$Shanghai$figure_file <- file.path(supplementary_dir, "FigureS4d.png")
+city_config$Beijing$figure_file <- file.path(figure9_dir, "Figure9d.png")
 
 
 # ------------------------------------------------------------

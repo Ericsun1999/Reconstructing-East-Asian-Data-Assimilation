@@ -986,6 +986,14 @@ The diagnostics include:
 
 ### `Figure10.R`
 
+Station IDs and coordinates are centralized in `Code/DataPreparation/station_config.R`. Figure 10 selects the TAVG records by station ID, retaining all complete 12-month years in 1368–1911 rather than fixed workbook row ranges. To validate the input years and coordinate agreement with the WorldClim offsets without running assimilation or the Prior:
+
+```bash
+Rscript --vanilla Code/SupportingAnalyses/validate_ghcn_stations.R
+```
+
+Expected counts for Beijing, Shanghai, and Hong Kong Observatory are 47, 58, and 47; 30 calendar years are common to all three. This standalone audit writes its results to `Output/Stage2_GHCN/`.
+
 Inputs:
 
 ```text

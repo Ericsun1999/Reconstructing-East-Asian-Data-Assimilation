@@ -91,239 +91,28 @@ legend_text_size <- 18
 # 2. Read the GHCN workbook
 #
 # The workbook contains repeating value/flag columns. Preserve
-# the original selection of year plus 12 monthly temperatures.
+# the ID, year, element, and 12 monthly temperatures.
 # ------------------------------------------------------------
 
-if (!file.exists(
-  ghcn_file
-)) {
-  stop(
-    "GHCN workbook was not found: ",
-    ghcn_file
-  )
-}
-
-ghcn_column_types <- c(
-  "skip", "numeric", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip"
-)
-
-ghcn_all <- readxl::read_excel(
-  ghcn_file,
-  col_types = ghcn_column_types
-)
-
-if (ncol(
-  ghcn_all
-) != 13L) {
-  stop(
-    "Expected one GHCN year column and 12 monthly columns, ",
-    "but found ",
-    ncol(
-      ghcn_all
-    ),
-    " columns."
-  )
-}
-
-names(
-  ghcn_all
-) <- c(
-  "year",
-  paste0(
-    "month",
-    1:12
-  )
-)
+source(here::here("Code", "DataPreparation", "station_config.R"))
+ghcn_all <- read_ghcn_workbook(ghcn_file)
 
 # ------------------------------------------------------------
-# 3. City configuration
+# 3. City configuration (plot order: Beijing, Shanghai, Hong Kong)
 # ------------------------------------------------------------
-
-city_config <- list(
-  Beijing = list(
-    row_indices = 1:161,
-    remove_local_rows = c(
-      103,
-      104
-    ),
-    validation_file = file.path(
-      validation_dir,
-      "assimilation_Beijing.csv"
-    ),
-    output_file = file.path(
-      output_dir,
-      "Figure10a.png"
-    )
-  ),
-  Shanghai = list(
-    row_indices = 443:503,
-    remove_local_rows = integer(
-      0
-    ),
-    validation_file = file.path(
-      validation_dir,
-      "assimilation_Shanghai.csv"
-    ),
-    output_file = file.path(
-      output_dir,
-      "Figure10b.png"
-    )
-  ),
-  HongKong = list(
-    row_indices = 839:895,
-    remove_local_rows = integer(
-      0
-    ),
-    validation_file = file.path(
-      validation_dir,
-      "assimilation_HongKong.csv"
-    ),
-    output_file = file.path(
-      output_dir,
-      "Figure10c.png"
-    )
-  )
-)
+station_table <- station_config()
+city_order <- c("Beijing", "Shanghai", "HongKong")
+city_config <- setNames(lapply(seq_along(city_order), function(i) {
+  city <- city_order[i]
+  s <- station_table[station_table$city == city, , drop = FALSE]
+  list(station_id = s$station_id, expected_n = s$expected_n,
+       validation_file = file.path(validation_dir, paste0("assimilation_", city, ".csv")),
+       output_file = file.path(output_dir, paste0("Figure10", letters[i], ".png")))
+}), city_order)
 
 # ------------------------------------------------------------
 # 4. Helper functions
 # ------------------------------------------------------------
-
-prepare_ghcn_city <- function(
-    ghcn_data,
-    row_indices,
-    remove_local_rows,
-    city_name) {
-
-  if (
-    length(
-      row_indices
-    ) == 0L ||
-      max(
-        row_indices
-      ) >
-        nrow(
-          ghcn_data
-        )
-  ) {
-    stop(
-      "The configured GHCN row range for ",
-      city_name,
-      " is invalid."
-    )
-  }
-
-  city_data <- ghcn_data[
-    row_indices,
-    ,
-    drop = FALSE
-  ]
-
-  if (length(
-    remove_local_rows
-  ) > 0L) {
-
-    if (
-      min(
-        remove_local_rows
-      ) < 1L ||
-        max(
-          remove_local_rows
-        ) >
-          nrow(
-            city_data
-          )
-    ) {
-      stop(
-        "A configured GHCN row removal for ",
-        city_name,
-        " is invalid."
-      )
-    }
-
-    city_data <- city_data[
-      -remove_local_rows,
-      ,
-      drop = FALSE
-    ]
-  }
-
-  monthly_values <- as.matrix(
-    city_data[
-      ,
-      paste0(
-        "month",
-        1:12
-      ),
-      drop = FALSE
-    ]
-  )
-
-  storage.mode(
-    monthly_values
-  ) <- "double"
-
-  # Retain only years with all 12 monthly temperatures.
-  complete_months <- rowSums(
-    is.na(
-      monthly_values
-    )
-  ) == 0L
-
-  annual_temperature <- rowMeans(
-    monthly_values,
-    na.rm = TRUE
-  ) /
-    100
-
-  result <- data.frame(
-    year = as.integer(
-      city_data$year[
-        complete_months
-      ]
-    ),
-    GHCN = as.numeric(
-      annual_temperature[
-        complete_months
-      ]
-    )
-  ) %>%
-    arrange(
-      year
-    )
-
-  if (
-    anyNA(
-      result
-    ) ||
-      any(!is.finite(
-        result$GHCN
-      )) ||
-      anyDuplicated(
-        result$year
-      )
-  ) {
-    stop(
-      "Invalid annual GHCN values were produced for ",
-      city_name,
-      "."
-    )
-  }
-
-  result
-}
 
 read_validation_data <- function(
     filename,
@@ -817,11 +606,13 @@ for (
 
   ghcn_city <- prepare_ghcn_city(
     ghcn_data = ghcn_all,
-    row_indices = config$row_indices,
-    remove_local_rows =
-      config$remove_local_rows,
+    station_id = config$station_id,
     city_name = city_name
   )
+  if (nrow(ghcn_city) != config$expected_n) {
+    stop("Unexpected number of complete GHCN years for ", city_name,
+         ": ", nrow(ghcn_city), " (expected ", config$expected_n, ").")
+  }
 
   validation_data <- read_validation_data(
     filename =

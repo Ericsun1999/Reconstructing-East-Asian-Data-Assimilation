@@ -198,9 +198,9 @@ The city-specific analyses use the following nominal GHCN station coordinates:
 |---|---:|---:|
 | Beijing | 116.283 | 39.933 |
 | Shanghai | 121.433 | 31.167 |
-| Hong Kong | 114.167 | 22.333 |
+| Hong Kong Observatory | 114.167 | 22.300 |
 
-The REACHES and LME city-specific series are evaluated at these same nominal coordinates.
+The REACHES and LME city-specific series are evaluated at the shared coordinates defined in `Code/DataPreparation/station_config.R`. GHCN temperature records are selected by station ID: Beijing `CHM00054511`, Shanghai `CHM00058367`, and Hong Kong Observatory `CHM00045005`. Only years in 1368–1911 with all 12 monthly TAVG values are retained. The expected station-specific counts are 47, 58, and 47, with 30 years common to all three stations.
 
 
 ## 4. Historical Gridded Population Data
@@ -352,7 +352,7 @@ Run from the repository root:
 Rscript --vanilla Data/Get_data/GetWorldClim.R
 ```
 
-The script extracts 1970–2000 monthly LME temperatures, calculates annual means, and uses a thin-plate regression spline (`bs = "tp"`, `k = 266`, `sp = 1e-8`) to obtain the LME climatology at the target locations.
+The script extracts 1970–2000 monthly LME temperatures, calculates annual means, and uses a thin-plate regression spline (`bs = "tp"`, `k = 266`, `sp = 1e-8`) to obtain the LME climatology at the target locations. The Hong Kong Observatory offset has been regenerated and audited against v2.0.2; the other 268 rows of the prepared input were retained unchanged. The historical `--stage1` migration option requires the old v2.0.2 offset CSV and is not needed for ordinary subsequent preparation.
 
 
 The interpolation uses all 266 native LME grid locations with equal fitting weights and untransformed longitude-latitude coordinates. The same spline basis, basis dimension, smoothing parameter, and coordinate specification are used for the historical and reference-period LME fields.

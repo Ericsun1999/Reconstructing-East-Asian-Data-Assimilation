@@ -61,25 +61,10 @@ if (length(expected_month_names) != expected_number_of_months) {
   stop("The expected monthly-column-name vector has the wrong length.")
 }
 
-# The city coordinates are aligned with the 0.5-degree
-# REACHES prediction grid used in the downstream analysis.
-city_locations <- data.frame(
-  city = c(
-    "HongKong",
-    "Shanghai",
-    "Beijing"
-  ),
-  long = c(
-    114.167,
-    121.433,
-    116.283
-  ),
-  lati = c(
-    22.333,
-    31.167,
-    39.933
-  )
-)
+# Evaluate historical LME fields at the shared GHCN station coordinates.
+source(here::here("Code", "DataPreparation", "station_config.R"))
+city_locations <- station_config()[, c("city", "long", "lat")]
+names(city_locations)[3L] <- "lati"
 
 # Use a full-rank thin-plate regression-spline basis and a
 # smoothing parameter fixed near zero, so the native LME field

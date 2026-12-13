@@ -71,23 +71,9 @@ message(
 # 2. City definitions
 # ------------------------------------------------------------
 
-city_locations <- tibble::tibble(
-  city = c(
-    "HongKong",
-    "Shanghai",
-    "Beijing"
-  ),
-  long = c(
-    114.167,
-    121.433,
-    116.283
-  ),
-  lat = c(
-    22.333,
-    31.167,
-    39.933
-  )
-)
+source(here::here("Code", "DataPreparation", "station_config.R"))
+city_locations <- station_config()[, c("city", "long", "lat")]
+city_locations <- tibble::as_tibble(city_locations)
 
 
 coordinate_key <- function(

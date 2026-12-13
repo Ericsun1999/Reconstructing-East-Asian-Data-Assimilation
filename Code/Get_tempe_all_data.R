@@ -20,10 +20,8 @@ here::i_am("Code/Get_tempe_all_data.R")
 #     reaches_kriging_city3_metadata.csv
 #     reaches_kriging_metadata.csv
 #
-# City-row order and exact target coordinates:
-#   1. Hong Kong: 114.167 E, 22.333 N
-#   2. Shanghai:  121.433 E, 31.167 N
-#   3. Beijing:   116.283 E, 39.933 N
+# City-row order and exact target coordinates are defined in
+# Code/DataPreparation/station_config.R (HongKong, Shanghai, Beijing).
 #
 # These coordinates are not members of the regular 0.5-degree
 # 53 x 49 grid. They are therefore kriged directly rather than
@@ -1351,23 +1349,8 @@ readr::write_csv(
 # 13. Krige directly at the exact GHCN station coordinates
 # ------------------------------------------------------------
 
-city_locations <- data.frame(
-  city = c(
-    "HongKong",
-    "Shanghai",
-    "Beijing"
-  ),
-  long = c(
-    114.167,
-    121.433,
-    116.283
-  ),
-  lat = c(
-    22.333,
-    31.167,
-    39.933
-  )
-)
+source(here::here("Code", "DataPreparation", "station_config.R"))
+city_locations <- station_config()[, c("city", "long", "lat")]
 
 if (
   any(!is.finite(

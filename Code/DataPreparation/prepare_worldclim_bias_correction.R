@@ -209,6 +209,15 @@ if (nrow(grid_offsets) != 266L || nrow(city_offsets) != 3L ||
   stop("Expected 266 grid nodes and three validation stations.")
 }
 
+source(here::here("Code", "DataPreparation", "station_config.R"))
+station_table <- station_config()
+station_index <- match(station_table$city, city_offsets$site)
+if (anyNA(station_index) ||
+    any(abs(city_offsets$longitude[station_index] - station_table$long) > 1e-8) ||
+    any(abs(city_offsets$latitude[station_index] - station_table$lat) > 1e-8)) {
+  stop("Prepared WorldClim station coordinates differ from station_config.R.")
+}
+
 # An official offset is available only at a direct WorldClim location.
 direct <- offsets$worldclim_available &
   offsets$correction_method == "WorldClim_direct"

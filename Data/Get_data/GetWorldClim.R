@@ -211,14 +211,11 @@ native_grid <- data.frame(
   type = "grid",
   stringsAsFactors = FALSE
 )
-stations <- data.frame(
-  site = c("HongKong", "Shanghai", "Beijing"),
-  longitude = c(114.167, 121.433, 116.283),
-  # Hong Kong Observatory (CHM00045005), not King's Park.
-  latitude = c(22.300, 31.167, 39.933),
-  type = "station",
-  stringsAsFactors = FALSE
-)
+source(here::here("Code", "DataPreparation", "station_config.R"))
+station_table <- station_config()
+stations <- data.frame(site = station_table$city,
+  longitude = station_table$long, latitude = station_table$lat,
+  type = "station", stringsAsFactors = FALSE)
 locations <- rbind(native_grid, stations)
 stopifnot(nrow(locations) == 269L, !anyDuplicated(locations$site))
 
