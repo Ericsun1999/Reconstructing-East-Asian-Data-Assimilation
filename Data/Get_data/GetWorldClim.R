@@ -163,6 +163,14 @@ lme_spline_native_grid_errors <- function(predicted_native,
 # End local spline functions
 # ============================================================
 
+# Stage 1 is a non-destructive migration audit: calculate the new
+# Hong Kong Observatory offset, but leave the tracked input untouched.
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) && !identical(args, "--stage1")) {
+  stop("Usage: Rscript --vanilla Data/Get_data/GetWorldClim.R [--stage1]")
+}
+stage1 <- identical(args, "--stage1")
+
 nc_dir <- path.expand(Sys.getenv("LME_NC_DIR", "~/Downloads/LME nc data"))
 wc_dir <- path.expand(Sys.getenv("WORLDCLIM_DIR", "~/Downloads/wc2.1_30s_tavg"))
 prepared_dir <- here::here("Data", "WorldClim")
@@ -206,7 +214,8 @@ native_grid <- data.frame(
 stations <- data.frame(
   site = c("HongKong", "Shanghai", "Beijing"),
   longitude = c(114.167, 121.433, 116.283),
-  latitude = c(22.333, 31.167, 39.933),
+  # Hong Kong Observatory (CHM00045005), not King's Park.
+  latitude = c(22.300, 31.167, 39.933),
   type = "station",
   stringsAsFactors = FALSE
 )
@@ -418,8 +427,80 @@ if (file.exists(prepared_file)) {
     }
   }
 }
-# Small prepared input intended for version control.
-utils::write.csv(locations, prepared_file, row.names = FALSE)
+# In Stage 1, require the 268 unaffected rows to reproduce, and retain
+# their original serialized values rather than introducing roundoff changes.
+# Write a candidate only; do not replace the tracked input before review.
+if (stage1) {
+  if (!file.exists(prepared_file)) {
+    stop("Stage 1 requires the existing tracked 269-row offset CSV.")
+  }
+  old <- utils::read.csv(prepared_file, stringsAsFactors = FALSE)
+  if (!identical(names(old), names(locations)) ||
+      nrow(old) != 269L || !identical(old$site, locations$site)) {
+    stop("Stage 1: existing CSV has unexpected columns or site order.")
+  }
+  hk <- which(old$site == "HongKong")
+  stopifnot(length(hk) == 1L, old$type[hk] == "station",
+            abs(old$longitude[hk] - 114.167) < 1e-8,
+            abs(old$latitude[hk] - 22.333) < 1e-8,
+            abs(locations$latitude[hk] - 22.300) < 1e-8)
+  keep <- setdiff(seq_len(nrow(old)), hk)
+  numeric_tol <- 1e-8
+  audit <- lapply(names(old), function(nm) {
+    a <- old[[nm]][keep]
+    b <- locations[[nm]][keep]
+    same_missing <- identical(is.na(a), is.na(b))
+    if (is.numeric(a) && is.numeric(b)) {
+      finite <- is.finite(a) & is.finite(b)
+      max_diff <- if (any(finite)) max(abs(a[finite] - b[finite])) else 0
+      pass <- same_missing && identical(is.finite(a), is.finite(b)) &&
+        all(a[!is.na(a) & !is.finite(a)] == b[!is.na(b) & !is.finite(b)]) &&
+        max_diff <= numeric_tol
+    } else {
+      max_diff <- NA_real_
+      pass <- same_missing && identical(a, b)
+    }
+    data.frame(field = nm, max_abs_difference = max_diff, pass = pass)
+  })
+  audit <- do.call(rbind, audit)
+  utils::write.csv(audit, file.path(diagnostic_dir,
+    "stage1_unchanged_268_audit.csv"), row.names = FALSE)
+  if (!all(audit$pass)) {
+    stop("Stage 1: unaffected rows changed. Review stage1_unchanged_268_audit.csv.")
+  }
+  stopifnot(isTRUE(locations$worldclim_available[hk]),
+            all(is.finite(unlist(locations[hk, c("WorldClim_1970_2000_C",
+              "LME_1970_2000_C", "d_C")]))))
+  hk_comparison <- rbind(
+    data.frame(version = "v2.0.2_Kings_Park", old[hk, ], check.names = FALSE),
+    data.frame(version = "candidate_Hong_Kong_Observatory", locations[hk, ],
+               check.names = FALSE)
+  )
+  utils::write.csv(hk_comparison, file.path(diagnostic_dir,
+    "stage1_hongkong_before_after.csv"), row.names = FALSE)
+
+  # The tracked CSV is a simple one-line-per-site CSV. Replace only the
+  # Hong Kong record, preserving the exact other 268 records and header.
+  old_lines <- readLines(prepared_file, warn = FALSE)
+  stopifnot(length(old_lines) == 270L,
+            grepl('^"HongKong",', old_lines[hk + 1L]))
+  new_lines <- capture.output(utils::write.csv(locations[hk, ],
+                                               row.names = FALSE))
+  stopifnot(length(new_lines) == 2L, identical(new_lines[1L], old_lines[1L]))
+  old_lines[hk + 1L] <- new_lines[2L]
+  candidate <- file.path(diagnostic_dir, "worldclim_offsets_all_269.csv")
+  writeLines(old_lines, candidate, useBytes = TRUE)
+  checked <- utils::read.csv(candidate, stringsAsFactors = FALSE)
+  stopifnot(identical(checked[keep, ], old[keep, ]),
+            abs(checked$latitude[hk] - 22.300) < 1e-8,
+            abs(checked$d_C[hk] - locations$d_C[hk]) <= numeric_tol)
+  message("Stage 1 PASS: candidate created; tracked offset input unchanged.")
+  message("Candidate: ", candidate)
+  print(hk_comparison, row.names = FALSE)
+} else {
+  # Small prepared input intended for version control.
+  utils::write.csv(locations, prepared_file, row.names = FALSE)
+}
 # Mark the modern spline audit complete only after all 13 NetCDF members
 # have been processed and the regenerated offset CSV has been saved.
 modern_specification <- lme_spline_specification(
@@ -430,11 +511,13 @@ utils::write.csv(
   file.path(diagnostic_dir, "lme_spline_specification_modern.csv"),
   row.names = FALSE
 )
-utils::write.csv(
-  modern_specification,
-  file.path(prepared_dir, "lme_spline_specification_modern.csv"),
-  row.names = FALSE
-)
+if (!stage1) {
+  utils::write.csv(
+    modern_specification,
+    file.path(prepared_dir, "lme_spline_specification_modern.csv"),
+    row.names = FALSE
+  )
+}
 utils::write.csv(locations[locations$type == "grid", ],
                  file.path(diagnostic_dir, "worldclim_offsets_grid266.csv"),
                  row.names = FALSE)
@@ -444,7 +527,7 @@ utils::write.csv(locations[locations$type == "station", ],
 utils::write.csv(locations[!locations$worldclim_available, ],
                  file.path(diagnostic_dir, "worldclim_masked_locations.csv"),
                  row.names = FALSE)
-message("Prepared offsets: ", prepared_file)
+message("Prepared offsets: ", if (stage1) candidate else prepared_file)
 message("Direct WorldClim locations: ", sum(locations$worldclim_available), "/269")
 message("Uncorrected locations: ", sum(!locations$worldclim_available))
 print(locations[locations$type == "station",
