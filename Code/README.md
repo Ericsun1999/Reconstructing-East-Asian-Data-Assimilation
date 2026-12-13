@@ -654,7 +654,16 @@ The city-specific REACHES predictions are kriged directly at the nominal GHCN st
 
 ### `Prior.R`
 
-This script estimates the ridge-penalized nonstationary AR(1) parameters used as the dynamic prior in the city-specific assimilation analyses.
+This script estimates the ridge-penalized nonstationary AR(1) parameters used as the dynamic prior in the city-specific assimilation analyses. The variance smoothing penalty starts at t=2 (innovation variances only); the initial marginal variance retains its Gaussian likelihood contribution and is updated to max(S1, 1e-10). The same objective and update are used by `Assimilation_grid.R`. Old-model checkpoints are incompatible.
+
+Before rebuilding the shared Prior, the standalone fixed-lambda audit compares both objectives on the v2.0.2 historical city input and then isolates the Hong Kong coordinate/offset change. It requires the old shared LME and Prior outputs to remain intact (or an explicitly supplied archived Intermediate directory):
+
+```bash
+Rscript --vanilla Code/SupportingAnalyses/validate_prior_regularization.R
+# Optional: --baseline-dir=/path/to/archived/Intermediate
+```
+
+This audit does not execute the penalty search or write reconstruction outputs. It records parameter differences, objective histories, convergence and prior marginal variance diagnostics under `Output/Stage3_Prior/`. The final analysis must rerun the full 343-combination penalty search at each city.
 
 Input:
 

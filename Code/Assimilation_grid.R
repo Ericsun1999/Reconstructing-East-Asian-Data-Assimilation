@@ -1099,11 +1099,17 @@ update_r2 <- function(
 
   r2_new <- r2
 
-  for (t in seq_len(N)) {
+  # Equation (12): r2[1] is the initial marginal variance,
+  # not an innovation variance. Retain its likelihood term but
+  # exclude it from the smoothing penalty and its neighbor set.
+  r2_new[1L] <- max(S[1L], 1e-10)
+  if (N < 2L) return(r2_new)
+
+  for (t in seq.int(2L, N)) {
 
     neighbor_values <- numeric(0)
 
-    if (t > 1L) {
+    if (t > 2L) {
       neighbor_values <- c(
         neighbor_values,
         r2_new[t - 1]
@@ -1202,7 +1208,7 @@ fit_theta_once <- function(
 
     D_M <- build_D(N - 1)
     D_mu <- build_D(N)
-    D_r2 <- build_D(N)
+    D_r2 <- build_D(N - 1L)
 
     penalty <- lambda1 *
       sum(
@@ -1219,7 +1225,7 @@ fit_theta_once <- function(
       lambda3 *
       sum(
         (
-          D_r2 %*% r2
+          D_r2 %*% r2[-1L]
         )^2
       )
 
@@ -1228,6 +1234,8 @@ fit_theta_once <- function(
   }
 
   previous_objective <- objective()
+  objective_history <- numeric(max_iter + 1L)
+  objective_history[1L] <- previous_objective
   converged <- FALSE
   iteration <- 0L
 
@@ -1256,6 +1264,7 @@ fit_theta_once <- function(
     )
 
     current_objective <- objective()
+    objective_history[iteration + 1L] <- current_objective
 
     if (verbose) {
       cat(
@@ -1291,6 +1300,7 @@ fit_theta_once <- function(
     mu = mu,
     r2 = r2,
     obj = previous_objective,
+    objective_history = objective_history[seq_len(iteration + 1L)],
     iters = iteration,
     converged = converged
   )
@@ -2212,6 +2222,9 @@ diagnostic_rows <- vector(
 )
 
 checkpoint_settings <- list(
+  variance_penalty = "innovations_only_t2_to_T",
+  script_md5 = unname(tools::md5sum(here::here("Code", "Assimilation_grid.R"))),
+  lme_archive_md5 = unname(tools::md5sum(input_files$lme_archive)),
   location_scope = location_scope,
   location_ids = selected_locations$location_id,
   analysis_years = analysis_years,
@@ -2771,6 +2784,7 @@ elapsed_minutes <- as.numeric(
 )
 
 spatial_metadata <- data.frame(
+  variance_penalty = "innovations_only_t2_to_T",
   location_scope = location_scope,
   number_of_locations = number_of_locations,
   number_of_annual_years = number_of_years,
