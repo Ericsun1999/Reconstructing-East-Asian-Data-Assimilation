@@ -547,11 +547,13 @@ statistical model fits.
 
 ## Reproducibility Status
 
-**Development status (after v2.0.2; release pending):** Hong Kong Observatory replaces King's Park, the GHCN workbook is selected by station ID, and the revised prior excludes the initial marginal variance from the innovation-variance smoothing penalty. The revised full-mode workflow was executed on December 13–14, 2026 using `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --rebuild-shared`. All 48 recorded steps were executed successfully, with zero exit statuses and no missing expected outputs. The elapsed wall time was 42,604.104 seconds (11 h 50 min 4 s). The new [run manifest](reproducibility_records/run_manifest.csv), [run summary](reproducibility_records/run_summary.csv), [selected prior penalties](reproducibility_records/prior_best_lambdas.csv), and [selected discrepancy variance](Result/CV/selected_u.csv) are archived. All three city fits converged. The shared discrepancy variance is 0.04328289067226678 degrees Celsius squared; pooled scores at zero and at the selected value are 16.29224767185326 and 0.27841934789347406. GHCN comparisons now use 47, 58 and 47 station-specific years and 30 shared years. Tables S4, S5, S7, S8, S9 and S10 have been regenerated from the supplied run outputs. Tables 2, 3, S2, S3 and S6 have been verified unchanged. Both updated comparison manifests are archived as `Result/comparison/comparison_manifest.csv` (city) and `Result/comparison/grid_comparison_manifest.csv` (grid), with the same revised discrepancy variance and documentary source hashes. The fold summary and legacy assimilation-only interval summaries are archived. The supplied 25-file audit confirms the pooled CV scores, 523 scored years at each station, all nine finite prior-parameter snapshots, 1,632 paired city-years and 48,416 paired grid-years across 89 common cells. All 15 remaining detailed reference CSVs were archived at commit `79b8a80` and verified against the supplied full-run source hashes. A subsequent [25-file Result table audit](reproducibility_records/result_tables_audit.csv) confirmed the two versions' complete `Output/Tables/` and `Output/Validation/` CSV collections: 11 already matched, one changed only in elapsed timings, and 13 additional diagnostic or formatted files are now archived. All internal-validation statistical outputs are unchanged; the per-repetition diagnostic CSVs retain their own run timings. Figure S9 reliability bins remain the previously archived inputs to the standard redraw, not a newly recomputed set. All 74 reference figure files have been synchronized to their corresponding Result files using exact Git blob IDs. The author reported a local SHA check matching 145 of 148 Result image/PDF files to the December 13–14 run; the three comparison PNGs were subsequently replaced by the author at commit `6fc791f`. Their remote blob IDs are changed, but a repeat local-source SHA check of those three is not yet recorded. The revised manuscript has not yet been independently compared. The existing version-specific DOI remains v2.0.2 until the next release.
+**Version v2.0.3 (December 14, 2026):** Hong Kong Observatory replaces King's Park, the GHCN workbook is selected by station ID, and the revised prior excludes the initial marginal variance from the innovation-variance smoothing penalty. The revised full-mode workflow was executed on December 13–14, 2026 using `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --rebuild-shared`. All 48 recorded steps were executed successfully, with zero exit statuses and no missing expected outputs. The elapsed wall time was 42,604.104 seconds (11 h 50 min 4 s). The new [run manifest](reproducibility_records/run_manifest.csv), [run summary](reproducibility_records/run_summary.csv), [selected prior penalties](reproducibility_records/prior_best_lambdas.csv), and [selected discrepancy variance](Result/CV/selected_u.csv) are archived. All three city fits converged. The shared discrepancy variance is 0.04328289067226678 degrees Celsius squared; pooled scores at zero and at the selected value are 16.29224767185326 and 0.27841934789347406. GHCN comparisons now use 47, 58 and 47 station-specific years and 30 shared years. Tables S4, S5, S7, S8, S9 and S10 have been regenerated from the supplied run outputs. Tables 2, 3, S2, S3 and S6 have been verified unchanged. Both updated comparison manifests are archived as `Result/comparison/comparison_manifest.csv` (city) and `Result/comparison/grid_comparison_manifest.csv` (grid), with the same revised discrepancy variance and documentary source hashes. The fold summary and legacy assimilation-only interval summaries are archived. The supplied 25-file audit confirms the pooled CV scores, 523 scored years at each station, all nine finite prior-parameter snapshots, 1,632 paired city-years and 48,416 paired grid-years across 89 common cells. All 15 remaining detailed reference CSVs were archived at commit `79b8a80` and verified against the supplied full-run source hashes. A subsequent [25-file Result table audit](reproducibility_records/result_tables_audit.csv) confirmed the two versions' complete `Output/Tables/` and `Output/Validation/` CSV collections: 11 already matched, one changed only in elapsed timings, and 13 additional diagnostic or formatted files are now archived. All internal-validation statistical outputs are unchanged; the per-repetition diagnostic CSVs retain their own run timings. Figure S9 reliability bins remain the previously archived inputs to the standard redraw, not a newly recomputed set. All 74 reference figure files have been synchronized to their corresponding Result files using exact Git blob IDs. The author reported a local SHA check matching 145 of 148 Result image/PDF files to the December 13–14 run; the three comparison PNGs were subsequently replaced by the author at commit `6fc791f`. Their remote blob IDs are changed, but a repeat local-source SHA check of those three is not yet recorded. The revised manuscript has not yet been independently compared. The reserved version-specific Zenodo DOI for v2.0.3 is 10.5281/zenodo.25176368; the archive becomes available when the deposit is published.
 
 Version v2.0.1 adds manuscript-numbered reference CSVs and documentation to v2.0.0. Analysis scripts, input data, numerical results, figures, the locked R package environment and the original execution manifest are unchanged. The full-mode verification below predates this documentation-only update; the analysis was not rerun for v2.0.1.
 
-Version v2.0.2 extends Table S10 with fitted-prior and calibrated-REACHES intervals. An independent validation using the December 4 full-run intermediates reproduced all 15 rows at the precision of Supplement (5), Table S10. A subsequent standalone execution of the new helper for both documentary versions reproduced all 15 rows at manuscript precision. The reference CSVs contain the resulting calculated values, not values transcribed from the manuscript. The helper is called by Figure 10 in subsequent full runs; the entire integrated workflow has not been rerun. That historical full-run execution manifest is retained under `reproducibility_records/legacy_2026-12-04/`.
+Version v2.0.2 extends Table S10 with fitted-prior and calibrated-REACHES intervals. An independent validation using the December 4 full-run intermediates reproduced all 15 rows at the precision of Supplement (5), Table S10. A subsequent standalone execution of the new helper for both documentary versions reproduced all 15 rows at manuscript precision. The reference CSVs contain the resulting calculated values, not values transcribed from the manuscript. The helper was integrated into Figure 10; no additional full run was performed for v2.0.2 itself. The integrated workflow was subsequently executed for v2.0.3 as documented above. That historical full-run execution manifest is retained under `reproducibility_records/legacy_2026-12-04/`.
+
+### Historical verification: December 4, 2026 (v2.0.0–v2.0.2)
 
 The full-mode two-version workflow was successfully executed from a fresh
 checkout on December 4, 2026 at
@@ -596,7 +598,9 @@ review. Figure S9 matched the supplied reference PDF when rendered at
 180 dpi; the workflow redraws the archived reliability bins rather than
 independently recomputing them.
 
-For a first reproduction, use a fresh checkout and the full command:
+### Reproducing v2.0.3
+
+For a first reproduction, use a fresh checkout of v2.0.3 and the full command:
 
 ```bash
 REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
@@ -631,18 +635,20 @@ estimation step.
 Software citation metadata are provided in
 [`CITATION.cff`](CITATION.cff).
 
-The version-specific Zenodo DOI for v2.0.2 is:
+The version-specific Zenodo DOI for v2.0.3 is:
 
-[https://doi.org/10.5281/zenodo.25134590](https://doi.org/10.5281/zenodo.25134590)
+[https://doi.org/10.5281/zenodo.25176368](https://doi.org/10.5281/zenodo.25176368)
 
-This DOI identifies the v2.0.2 archive once the Zenodo deposit is published.
-Earlier version-specific archives remain available:
+This reserved DOI identifies the v2.0.3 archive once the Zenodo deposit is published.
+Earlier version-specific archives:
+
+- v2.0.2: [10.5281/zenodo.25134590](https://doi.org/10.5281/zenodo.25134590)
 
 - v2.0.1: [10.5281/zenodo.24850288](https://doi.org/10.5281/zenodo.24850288)
 - v2.0.0: [10.5281/zenodo.24814254](https://doi.org/10.5281/zenodo.24814254)
 - v1.0.2: [10.5281/zenodo.21878086](https://doi.org/10.5281/zenodo.21878086)
 
-Use the v2.0.2 archive for the current manuscript and supplementary table references.
+Use the v2.0.3 archive for the revised manuscript and supplementary table references.
 
 ## License
 
