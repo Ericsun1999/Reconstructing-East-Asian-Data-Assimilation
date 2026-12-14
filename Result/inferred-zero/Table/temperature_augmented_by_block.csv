@@ -1,0 +1,6 @@
+block,observed_temperature_records,observed_temperature_site_years,inferred_zero_site_years,augmented_temperature_records,augmented_site_years,informative_years
+1368-1500,1098,870,2017,3115,2887,130
+1501-1600,1800,1588,4135,5935,5723,100
+1601-1700,3339,2912,6027,9366,8939,100
+1701-1800,1850,1679,4794,6644,6473,100
+1801-1911,4718,4029,8050,12768,12079,111
