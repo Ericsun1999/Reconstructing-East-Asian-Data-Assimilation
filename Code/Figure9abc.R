@@ -34,7 +34,10 @@ library(ggplot2)
 # 1. Input and output configuration
 # ------------------------------------------------------------
 
-input_mode <- "generated"
+input_mode <- Sys.getenv("FIGURE9_INPUT_MODE", unset = "generated")
+if (!input_mode %in% c("generated", "archived")) {
+  stop("FIGURE9_INPUT_MODE must be generated or archived.")
+}
 
 generated_parameter_dir <- here::here(
   "Output",
@@ -54,12 +57,16 @@ required_parameter_files <- c(
   "rtH.csv"
 )
 
-parameter_dir <- generated_parameter_dir
+parameter_dir <- if (input_mode == "archived") {
+  here::here("Data", "par")
+} else {
+  generated_parameter_dir
+}
 missing_files <- file.path(parameter_dir, required_parameter_files)
 missing_files <- missing_files[!file.exists(missing_files)]
 if (length(missing_files)) {
   stop("Required generated prior parameters are missing:\n  ",
-       paste(missing_files, collapse = "\n  "), "\nRun Code/Prior.R first.")
+       paste(missing_files, collapse = "\n  "), "\nCheck the selected parameter source.")
 }
 
 message(
@@ -453,6 +460,14 @@ for (
       expected_years =
         parameter_settings$expected_years
     )
+
+    # The first state variance is marginal, not an innovation variance.
+    # Validate the full input above, but omit r_1^2 only from panel (c)
+    # and its exported plotting data. The fitted prior remains unchanged.
+    if (parameter_name == "r2") {
+      parameter_data <- parameter_data %>%
+        filter(year > min(parameter_settings$expected_years))
+    }
 
     all_parameter_plot_data[[paste(city_name, parameter_name, sep = "_")]] <- parameter_data
 

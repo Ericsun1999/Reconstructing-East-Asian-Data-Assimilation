@@ -888,6 +888,22 @@ This script produces the full-grid quantile-mapping result shown in Figure 7(e).
 
 ### `Figure9abc.R`
 
+Panels (c) show innovation variances for 1369–1911 (t = 2, ..., T).
+The initial marginal variance in 1368 is validated in the input, retained
+in the fitted prior, and excluded only from the plots and their plotting
+CSV. Panels (a) and (b) are unchanged.
+
+For a plot-only redraw from the archived full-run parameter snapshots,
+from the repository root use:
+
+```bash
+FIGURE9_INPUT_MODE=archived Rscript --vanilla Code/Figure9abc.R
+```
+
+This writes the nine plots and plotting CSV to root-level `Output/`;
+it does not estimate parameters or alter the two-version full-run workspace.
+The default mode remains generated inputs for the normal workflow.
+
 Inputs:
 
 ```text
