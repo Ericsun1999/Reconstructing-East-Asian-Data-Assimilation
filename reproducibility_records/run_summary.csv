@@ -1,0 +1,2 @@
+"reproduction_mode","arguments","start_time","end_time","elapsed_seconds","status","recorded_steps"
+"full","--all --rebuild-shared","2026-12-13 13:38:23.257 UTC","2026-12-14 01:28:27.421 UTC",42604.104,"success",48

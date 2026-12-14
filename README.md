@@ -485,7 +485,10 @@ computational tables, organized by their manuscript and supplementary
 table numbers. Table 1 and Table S1 are explanatory and do not have
 computational CSV outputs. The existing `Result/` directory retains the
 underlying analysis results and diagnostics. The table CSVs are reference
-exports of the December 4, 2026 full-mode analysis, not additional model fits.
+exports of full-mode analyses, not additional model fits. During the current
+revision, Tables S5, S9 and S10 and the associated Figure 10 metrics have
+been refreshed from the December 13–14 run; other reference tables and
+figures are pending synchronization or verification against that run.
 
 In the mapping below, generated paths are relative to
 `Output/Reconstructions/`, and `<version>` denotes either
@@ -541,11 +544,11 @@ statistical model fits.
 
 ## Reproducibility Status
 
-**Development status (after v2.0.2):** the working branch is undergoing a station-coordinate and GHCN input correction. Hong Kong Observatory replaces King's Park, and the GHCN workbook is now selected by station ID. The archived figures, tables, execution manifest, and version-specific DOI still describe v2.0.2 until the revised model and full workflow have been verified and a new release is published. The revised prior also excludes the initial marginal variance from the innovation-variance smoothing penalty in both city and grid fitting. Do not reuse the previous shared Prior after the input/model changes.
+**Development status (after v2.0.2; release pending):** Hong Kong Observatory replaces King's Park, the GHCN workbook is selected by station ID, and the revised prior excludes the initial marginal variance from the innovation-variance smoothing penalty. The revised full-mode workflow was executed on December 13–14, 2026 using `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --rebuild-shared`. All 48 recorded steps were executed successfully, with zero exit statuses and no missing expected outputs. The elapsed wall time was 42,604.104 seconds (11 h 50 min 4 s). The new [run manifest](reproducibility_records/run_manifest.csv), [run summary](reproducibility_records/run_summary.csv), [selected prior penalties](reproducibility_records/prior_best_lambdas.csv), and [selected discrepancy variance](Result/CV/selected_u.csv) are archived. All three city fits converged. The shared discrepancy variance is 0.04328289067226678 degrees Celsius squared; pooled scores at zero and at the selected value are 16.29224767185326 and 0.27841934789347406. GHCN comparisons now use 47, 58 and 47 station-specific years and 30 shared years. Tables S5, S9 and S10 have been regenerated from the supplied run outputs. Other archived reference files, including the fold-level CV tables, legacy assimilation-only interval summaries, prior parameter snapshots and sensitivity tables, remain pending synchronization. The new figures and revised manuscript have not yet been independently compared. The existing version-specific DOI remains v2.0.2 until the next release.
 
 Version v2.0.1 adds manuscript-numbered reference CSVs and documentation to v2.0.0. Analysis scripts, input data, numerical results, figures, the locked R package environment and the original execution manifest are unchanged. The full-mode verification below predates this documentation-only update; the analysis was not rerun for v2.0.1.
 
-Version v2.0.2 extends Table S10 with fitted-prior and calibrated-REACHES intervals. An independent validation using the December 4 full-run intermediates reproduced all 15 rows at the precision of Supplement (5), Table S10. A subsequent standalone execution of the new helper for both documentary versions reproduced all 15 rows at manuscript precision. The reference CSVs contain the resulting calculated values, not values transcribed from the manuscript. The helper is called by Figure 10 in subsequent full runs; the entire integrated workflow has not been rerun. The prior full-run execution manifest remains unchanged.
+Version v2.0.2 extends Table S10 with fitted-prior and calibrated-REACHES intervals. An independent validation using the December 4 full-run intermediates reproduced all 15 rows at the precision of Supplement (5), Table S10. A subsequent standalone execution of the new helper for both documentary versions reproduced all 15 rows at manuscript precision. The reference CSVs contain the resulting calculated values, not values transcribed from the manuscript. The helper is called by Figure 10 in subsequent full runs; the entire integrated workflow has not been rerun. That historical full-run execution manifest is retained under `reproducibility_records/legacy_2026-12-04/`.
 
 The full-mode two-version workflow was successfully executed from a fresh
 checkout on December 4, 2026 at
@@ -554,7 +557,7 @@ using `REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all`.
 All 48 recorded stages were executed, with zero exit statuses, complete
 timing records and no missing expected outputs. No previous shared Prior
 or CV results were reused. The unmodified, automatically generated
-[run manifest](reproducibility_records/run_manifest.csv) records the
+[December 4 run manifest](reproducibility_records/legacy_2026-12-04/run_manifest.csv) records the
 start/end times, elapsed seconds, exit statuses and expected-output checks.
 The [July 2026 single-version manifest](reproducibility_records/legacy_2026-07/run_manifest.csv)
 is retained for provenance.
