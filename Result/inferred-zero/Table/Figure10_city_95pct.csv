@@ -1,4 +1,4 @@
 scope,city,interval,n_years,first_year,last_year,GHCN_inside_95pct,mean_interval_width_celsius,median_interval_width_celsius
-matched_within_city,Beijing,conditional_latent_state_95,47,1841,1911,0.8723404255319149,1.7897172889588242,1.8040909286626612
-matched_within_city,Shanghai,conditional_latent_state_95,57,1848,1911,0.6491228070175439,1.3699988119790125,1.335089039744335
-matched_within_city,HongKong,conditional_latent_state_95,46,1855,1911,0.717391304347826,1.3087550708258857,1.2926569628018658
+matched_within_city,Beijing,conditional_latent_state_95,47,1841,1911,0.8723404255319149,1.7892481543073024,1.8036445624975102
+matched_within_city,Shanghai,conditional_latent_state_95,58,1847,1911,0.6551724137931034,1.368726787352992,1.3360541956020997
+matched_within_city,HongKong,conditional_latent_state_95,47,1853,1911,0.5106382978723404,1.306420013865715,1.2849207088988055
