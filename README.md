@@ -3,7 +3,7 @@
 This repository contains the code and prepared data used to reproduce the computational results in the paper:
 
 > **Reconstructing East Asian Temperatures from 1368 to 1911 Using Historical Documents, Climate Models, and Data Assimilation**  
-> Eric Sun, Kuan-hui Elaine Lin, Wan-Ling Tseng, Pao K. Wang, and Hsin-Cheng Huang  
+> Eric Sun, Kuan-Hui Elaine Lin, Wan-Ling Tseng, Pao K. Wang, and Hsin-Cheng Huang  
 > [arXiv preprint](https://arxiv.org/abs/2410.21790)
 
 The repository includes implementations of:
