@@ -1163,6 +1163,22 @@ Output/Supplementary/FigureS2e.png
 
 ### `Supplementary/FigureS3.R`
 
+GHCN annual observations are extracted by station ID with the same shared
+helper as Figure 10. The script checks the complete-year counts (47, 58,
+47) and first years (1841, 1847, 1853) for Beijing, Shanghai and Hong Kong,
+and stops if a display window omits any of those observations.
+
+For a plot-only redraw from the existing full-run assimilation results
+without modifying the original full-run outputs, run from the repository root:
+
+```bash
+for mode in inferred-zero original; do
+  FIGURES3_ASSIMILATION_DIR="$PWD/Output/Reconstructions/$mode/Output/Intermediate/Assimilation" \
+  FIGURES3_OUTPUT_DIR="$PWD/Output/FigureS3_redraw/$mode" \
+  Rscript --vanilla Code/Supplementary/FigureS3.R || break
+done
+```
+
 Inputs:
 
 ```text

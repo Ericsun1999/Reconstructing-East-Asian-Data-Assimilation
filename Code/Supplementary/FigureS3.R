@@ -32,7 +32,8 @@ ghcn_file <- here::here(
   "GHCNv4.xlsx"
 )
 
-validation_dir <- here::here("Output", "Intermediate", "Assimilation")
+validation_dir <- Sys.getenv("FIGURES3_ASSIMILATION_DIR",
+  unset = here::here("Output", "Intermediate", "Assimilation"))
 generated_city_files <- file.path(
   validation_dir,
   paste0("assimilation_", c("Beijing", "Shanghai", "HongKong"), ".csv")
@@ -43,10 +44,8 @@ if (length(missing_files)) {
        paste(missing_files, collapse = "\n  "), "\nRun Code/Figure9d.R first.")
 }
 
-output_dir <- here::here(
-  "Output",
-  "Supplementary"
-)
+output_dir <- Sys.getenv("FIGURES3_OUTPUT_DIR",
+  unset = here::here("Output", "Supplementary"))
 
 if (!file.exists(ghcn_file)) {
   stop("GHCN file was not found: ", ghcn_file)
@@ -58,81 +57,29 @@ dir.create(
   showWarnings = FALSE
 )
 
-ghcn_column_types <- c(
-  "skip", "numeric", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip",
-  "numeric", "skip", "skip"
-)
+# Use the same station identifiers, TAVG records and complete-year rules
+# as Figure 10 and Tables S9--S10.
+source(here::here("Code", "DataPreparation", "station_config.R"))
+ghcn_all <- read_ghcn_workbook(ghcn_file)
+station_table <- station_config()
+city_order <- c("Beijing", "Shanghai", "HongKong")
+# Preserve Beijing's existing display window; extend the other two
+# windows to include their earliest complete instrumental observations.
+start_year_exclusive <- c(Beijing = 1837L, Shanghai = 1846L, HongKong = 1852L)
+expected_first_year <- c(Beijing = 1841L, Shanghai = 1847L, HongKong = 1853L)
 
-ghcn_all <- readxl::read_excel(
-  ghcn_file,
-  col_types = ghcn_column_types
-)
-
-if (ncol(ghcn_all) != 13L) {
-  stop(
-    "Expected one year column and 12 monthly columns, but found ",
-    ncol(ghcn_all),
-    " columns."
+city_config <- setNames(lapply(seq_along(city_order), function(i) {
+  city <- city_order[i]
+  station <- station_table[station_table$city == city, , drop = FALSE]
+  list(
+    station_id = station$station_id,
+    expected_n = station$expected_n,
+    start_year_exclusive = start_year_exclusive[[city]],
+    expected_first_year = expected_first_year[[city]],
+    validation_file = file.path(validation_dir, paste0("assimilation_", city, ".csv")),
+    output_file = file.path(output_dir, paste0("FigureS3", letters[i], ".png"))
   )
-}
-
-names(ghcn_all) <- c(
-  "year",
-  paste0("month", 1:12)
-)
-
-city_config <- list(
-  Beijing = list(
-    row_indices = 1:161,
-    remove_local_rows = c(103, 104),
-    start_year_exclusive = 1837,
-    validation_file = file.path(
-      validation_dir,
-      "assimilation_Beijing.csv"
-    ),
-    output_file = file.path(
-      output_dir,
-      "FigureS3a.png"
-    )
-  ),
-  Shanghai = list(
-    row_indices = 443:503,
-    remove_local_rows = integer(0),
-    start_year_exclusive = 1847,
-    validation_file = file.path(
-      validation_dir,
-      "assimilation_Shanghai.csv"
-    ),
-    output_file = file.path(
-      output_dir,
-      "FigureS3b.png"
-    )
-  ),
-  HongKong = list(
-    row_indices = 839:895,
-    remove_local_rows = integer(0),
-    start_year_exclusive = 1854,
-    validation_file = file.path(
-      validation_dir,
-      "assimilation_HongKong.csv"
-    ),
-    output_file = file.path(
-      output_dir,
-      "FigureS3c.png"
-    )
-  )
-)
+}), city_order)
 
 series_colors <- c(
   "Assimilated" = "black",
@@ -153,93 +100,6 @@ legend_order <- c(
   "LME",
   "REACHES"
 )
-
-prepare_ghcn_city <- function(
-    ghcn_data,
-    row_indices,
-    remove_local_rows,
-    city_name) {
-
-  if (
-    length(row_indices) == 0L ||
-      min(row_indices) < 1L ||
-      max(row_indices) > nrow(ghcn_data)
-  ) {
-    stop(
-      "The configured GHCN row range for ",
-      city_name,
-      " is invalid."
-    )
-  }
-
-  city_data <- ghcn_data[
-    row_indices,
-    ,
-    drop = FALSE
-  ]
-
-  if (length(remove_local_rows) > 0L) {
-    if (
-      min(remove_local_rows) < 1L ||
-        max(remove_local_rows) > nrow(city_data)
-    ) {
-      stop(
-        "A configured row removal for ",
-        city_name,
-        " is invalid."
-      )
-    }
-
-    city_data <- city_data[
-      -remove_local_rows,
-      ,
-      drop = FALSE
-    ]
-  }
-
-  monthly_values <- as.matrix(
-    city_data[
-      ,
-      paste0("month", 1:12),
-      drop = FALSE
-    ]
-  )
-
-  storage.mode(monthly_values) <- "double"
-
-  complete_year <- rowSums(
-    is.na(monthly_values)
-  ) == 0L
-
-  annual_temperature <- rowMeans(
-    monthly_values,
-    na.rm = TRUE
-  ) / 100
-
-  result <- data.frame(
-    year = as.integer(
-      city_data$year[complete_year]
-    ),
-    GHCN = as.numeric(
-      annual_temperature[complete_year]
-    )
-  ) %>%
-    arrange(year)
-
-  if (
-    anyNA(result) ||
-      any(!is.finite(result$GHCN)) ||
-      anyDuplicated(result$year)
-  ) {
-    stop(
-      "Invalid annual GHCN values were produced for ",
-      city_name,
-      "."
-    )
-  }
-
-  result
-}
 
 read_validation_data <- function(
     filename,
@@ -521,10 +381,14 @@ for (city_name in names(city_config)) {
 
   ghcn_city <- prepare_ghcn_city(
     ghcn_data = ghcn_all,
-    row_indices = config$row_indices,
-    remove_local_rows = config$remove_local_rows,
+    station_id = config$station_id,
     city_name = city_name
   )
+
+  if (nrow(ghcn_city) != config$expected_n ||
+      min(ghcn_city$year) != config$expected_first_year) {
+    stop("Unexpected complete GHCN years for ", city_name, ".")
+  }
 
   validation_data <- read_validation_data(
     filename = config$validation_file,
@@ -538,6 +402,12 @@ for (city_name in names(city_config)) {
       config$start_year_exclusive,
     city_name = city_name
   )
+
+  # Guard against silently dropping observations in the display window.
+  if (!identical(plot_data$ghcn$year, ghcn_city$year) ||
+      !all(ghcn_city$year %in% plot_data$validation$year)) {
+    stop("Figure S3 would omit complete GHCN observations for ", city_name, ".")
+  }
 
   message(
     city_name,
