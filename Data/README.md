@@ -390,7 +390,7 @@ The directory:
 Data/par/
 ```
 
-contains the nine archived city-specific prior-parameter CSVs from the December 13–14, 2026 full-mode run (`REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --rebuild-shared`). This run used the corrected Hong Kong Observatory coordinates and excluded the initial marginal variance from the innovation-variance smoothing penalty. All nine CSVs were archived at commit `79b8a80` and their Git blob hashes match the audited full-run source files (see `Code/Workflow/archive_verified_v203_csvs.sh`). The estimates are unchanged in v2.0.4 and v2.0.5. The default workflow estimates the prior from the WorldClim-adjusted LME data; the archived files are not automatic fallback inputs. The explicit plot-only mode `FIGURE9_INPUT_MODE=archived Rscript --vanilla Code/Figure9abc.R` uses these reference copies without refitting.
+contains the nine archived city-specific prior-parameter CSVs from the December 13–14, 2026 full-mode run (`REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --rebuild-shared`). This run used the corrected Hong Kong Observatory coordinates and excluded the initial marginal variance from the innovation-variance smoothing penalty. All nine CSVs were archived at commit `79b8a80` and their Git blob hashes match the audited full-run source files (see `Code/Workflow/archive_verified_v203_csvs.sh`). The estimates are unchanged in v2.0.4–v2.0.6. The default workflow estimates the prior from the WorldClim-adjusted LME data; the archived files are not automatic fallback inputs. The explicit plot-only mode `FIGURE9_INPUT_MODE=archived Rscript --vanilla Code/Figure9abc.R` uses these reference copies without refitting.
 
 The file prefixes correspond to the parameters:
 

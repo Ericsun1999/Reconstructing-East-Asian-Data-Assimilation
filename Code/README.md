@@ -84,7 +84,7 @@ indices and serves as the sensitivity reference. Inferred zeros are
 distinguished from observed temperature categories in the input
 provenance and descriptive maps.
 
-From the repository root of the desired version-specific release (v2.0.5 for the revised manuscript):
+From the repository root of the desired version-specific release (v2.0.6 for the revised manuscript):
 
 ~~~bash
 REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
@@ -668,7 +668,7 @@ The historical fixed-lambda migration audit compares both objectives on the v2.0
 Rscript --vanilla Code/SupportingAnalyses/validate_prior_regularization.R --baseline-dir=/path/to/archived/v2.0.2/Intermediate
 ```
 
-This audit does not execute the penalty search or write reconstruction outputs. It records parameter differences, objective histories, convergence and prior marginal variance diagnostics under `Output/Stage3_Prior/`. The required full 343-combination penalty search at each city was subsequently completed during the December 13–14, 2026 full run. Versions v2.0.4 and v2.0.5 do not refit the prior.
+This audit does not execute the penalty search or write reconstruction outputs. It records parameter differences, objective histories, convergence and prior marginal variance diagnostics under `Output/Stage3_Prior/`. The required full 343-combination penalty search at each city was subsequently completed during the December 13–14, 2026 full run. Versions v2.0.4–v2.0.6 do not refit the prior.
 
 Input:
 
@@ -1190,7 +1190,7 @@ For the historical v2.0.5 migration from the pre-redraw reference files, after b
 python3 Code/Workflow/archive_figure_s3_redraw.py
 ```
 
-This migration has already been completed in v2.0.5. Do not rerun the archival helper on an already migrated checkout; it deliberately refuses to overwrite the preserved v2.0.4 audit. To reproduce the figures, use the redraw command above and compare the outputs with the archived PNGs and plotting CSVs. The helper does not commit or push, refit the model, or change the full-run execution manifest.
+This migration was completed in v2.0.5 and is retained unchanged in v2.0.6. Do not rerun the archival helper on an already migrated checkout; it deliberately refuses to overwrite the preserved v2.0.4 audit. To reproduce the figures, use the redraw command above and compare the outputs with the archived PNGs and plotting CSVs. The helper does not commit or push, refit the model, or change the full-run execution manifest.
 
 Inputs:
 

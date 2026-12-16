@@ -127,7 +127,7 @@ indices and serves as the sensitivity reference. Inferred zeros are
 distinguished from observed temperature categories in the input
 provenance and descriptive maps.
 
-From the repository root of the desired version-specific release (v2.0.5 for the revised manuscript):
+From the repository root of the desired version-specific release (v2.0.6 for the revised manuscript):
 
 ~~~bash
 REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
@@ -161,7 +161,7 @@ Output/Reconstructions/
 The controller isolates each run in a project workspace. Source inputs
 are linked read-only by convention and generated results remain under
 Output/. The analysis never falls back to archived kriging, assimilation
-or prior parameter snapshots. `Data/par/` contains the nine verified December 13–14, 2026 prior CSVs, unchanged in v2.0.4 and v2.0.5. The explicit plot-only archived-input mode of `Code/Figure9abc.R` can read them without refitting; the default workflow does not use them as fallback inputs.
+or prior parameter snapshots. `Data/par/` contains the nine verified December 13–14, 2026 prior CSVs, unchanged in v2.0.4–v2.0.6. The explicit plot-only archived-input mode of `Code/Figure9abc.R` can read them without refitting; the default workflow does not use them as fallback inputs.
 The two versions use the original measurement projection, the
 same Monte Carlo settings and a **common fixed extra observation
 variance** from the Original blocked-CV fit. In full mode, `run_all.R`
@@ -548,7 +548,9 @@ statistical model fits.
 
 ## Reproducibility Status
 
-The latest complete estimation and reconstruction run was December 13–14, 2026 (48/48 steps, 11 h 50 min 4 s), for v2.0.3. Versions v2.0.4 and v2.0.5 made plot-only and documentation changes without refitting. The current 74-file reference-figure audit is [here](reproducibility_records/figure_sync_audit.csv); it verifies archived figure copies, not a new end-to-end execution of v2.0.5 or a complete comparison against the revised manuscript.
+The latest complete estimation and reconstruction run was December 13–14, 2026 (48/48 steps, 11 h 50 min 4 s), for v2.0.3. Versions v2.0.4 and v2.0.5 made plot-only and documentation changes without refitting; v2.0.6 is a documentation-only update. The current 74-file reference-figure audit is [here](reproducibility_records/figure_sync_audit.csv); it verifies archived figure copies, not a new end-to-end execution of v2.0.6 or a complete comparison against the revised manuscript.
+
+**Version v2.0.6 (December 16, 2026):** This documentation-only release updates all five README files and the variable-level data dictionary to reflect the December 13–14 full run, the corrected GHCN station metadata, the actual WorldClim-adjusted input paths, the archived prior parameters, and the completed Figure S3 redraw and audits. No computational scripts, source datasets, fitted parameters, reference figures, numerical tables, or execution records have changed from v2.0.5. The version-specific Zenodo DOI is 10.5281/zenodo.25263042.
 
 **Version v2.0.5 (December 16, 2026):** Figure S3 previously retained a legacy positional GHCN reader and display windows that excluded Shanghai 1847 and Hong Kong 1853. The script now uses the same station-ID reader as Figure 10 and checks that all complete annual observations are displayed. Figure 10 and Tables S9–S10 already included these observations. The author performed a plot-only redraw from the existing assimilation outputs for both versions. All 18 city/product checks of bias, RMSE and correlation matched Figure 10; the first complete years and counts were verified (1841/47, 1847/58, 1853/47). The original PNGs, plotting CSVs and verification records are archived; see [metrics audit](reproducibility_records/figure_s3_redraw_metrics.csv) and [image audit](reproducibility_records/figure_s3_redraw_images.csv). Model fitting and numerical tables are unchanged. The version-specific Zenodo DOI for v2.0.5 is 10.5281/zenodo.25262274.
 
@@ -604,9 +606,9 @@ review. Figure S9 matched the supplied reference PDF when rendered at
 180 dpi; the workflow redraws the archived reliability bins rather than
 independently recomputing them.
 
-### Reproducing v2.0.5
+### Reproducing v2.0.6
 
-For a first reproduction, use a fresh checkout of v2.0.5 and the full command:
+For a first reproduction, use a fresh checkout of v2.0.6 and the full command:
 
 ```bash
 REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
@@ -641,11 +643,12 @@ estimation step.
 Software citation metadata are provided in
 [`CITATION.cff`](CITATION.cff).
 
-The version-specific Zenodo DOI for v2.0.5 is:
+The version-specific Zenodo DOI for v2.0.6 is:
 
-[https://doi.org/10.5281/zenodo.25262274](https://doi.org/10.5281/zenodo.25262274)
+[https://doi.org/10.5281/zenodo.25263042](https://doi.org/10.5281/zenodo.25263042)
 Earlier version-specific archives:
 
+- v2.0.5: [10.5281/zenodo.25262274](https://doi.org/10.5281/zenodo.25262274)
 - v2.0.4: [10.5281/zenodo.25211113](https://doi.org/10.5281/zenodo.25211113)
 - v2.0.3: [10.5281/zenodo.25176368](https://doi.org/10.5281/zenodo.25176368)
 - v2.0.2: [10.5281/zenodo.25134590](https://doi.org/10.5281/zenodo.25134590)
@@ -654,7 +657,7 @@ Earlier version-specific archives:
 - v2.0.0: [10.5281/zenodo.24814254](https://doi.org/10.5281/zenodo.24814254)
 - v1.0.2: [10.5281/zenodo.21878086](https://doi.org/10.5281/zenodo.21878086)
 
-Use the v2.0.5 archive for the revised manuscript, supplementary figures, and table references.
+Use the v2.0.6 archive for the revised manuscript, supplementary figures, and table references.
 
 ## License
 
