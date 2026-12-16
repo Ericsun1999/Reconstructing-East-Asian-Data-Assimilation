@@ -112,7 +112,7 @@ Output/Reconstructions/
 The controller isolates each run in a project workspace. Source inputs
 are linked read-only by convention and generated results remain under
 Output/. The analysis never falls back to archived kriging, assimilation
-or prior parameter snapshots. Data/par/ is retained for reference only.
+or prior parameter snapshots. Data/par/ contains archived reference parameters; the explicit archived plotting mode can read them without refitting.
 The two versions use the original measurement projection, the
 same Monte Carlo settings and a **common fixed extra observation
 variance** estimated by the Original-input five-block CV
@@ -1424,9 +1424,9 @@ Figure/
 
 The generated outputs can be compared with the corresponding reference copies when checking the reproduced results.
 
-The December 4, 2026 fresh-checkout full-mode run completed all 48 recorded stages, including a new full Prior fit and blocked CV, with zero exit statuses and complete measured timings. The automatically generated [December 4 run manifest](../reproducibility_records/legacy_2026-12-04/run_manifest.csv) records the individual stages; the total measured runtime of 12 h 41 min 2 s and verification scope are documented in the [main README](../README.md#reproducibility-status). Figure S9 was rendered from archived bins. The final run used the amended lockfile with `rnaturalearthdata` 1.0.0.9000 and a consistent renv environment on the author's machine.
+The December 4, 2026 fresh-checkout full-mode run completed all 48 recorded stages, including a new full Prior fit and blocked CV, with zero exit statuses and complete measured timings. The automatically generated [December 4 run manifest](../reproducibility_records/legacy_2026-12-04/run_manifest.csv) records the individual stages; the total measured runtime of 12 h 41 min 2 s and verification scope are documented in the [main README](../README.md#reproducibility-status). Figure S9 was rendered from archived bins. That historical run used the amended lockfile with `rnaturalearthdata` 1.0.0.9000 and a consistent renv environment on the author's machine.
 
-The revised December 13–14 full-mode run also completed all 48 steps, taking 11 h 50 min 4 s. Its [run manifest](../reproducibility_records/run_manifest.csv) and [run summary](../reproducibility_records/run_summary.csv) are archived; reference figures and the remaining tables are being synchronized. See the main README for the current verification scope.
+The revised December 13–14 full-mode run also completed all 48 steps, taking 11 h 50 min 4 s. Its [run manifest](../reproducibility_records/run_manifest.csv) and [run summary](../reproducibility_records/run_summary.csv) are archived; all reference tables and figures were subsequently synchronized. The v2.0.4 and v2.0.5 plot-only updates and their audits are documented in the main README. See the main README for the current verification scope.
 
 The relationship between manuscript items, scripts, inputs, and outputs is documented in:
 

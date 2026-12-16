@@ -319,15 +319,20 @@ This file is used by:
 
 ```text
 Code/Figure10.R
+Code/Supplementary/FigureS3.R
 ```
+
+Both scripts use `Code/DataPreparation/station_config.R` to select TAVG observations by station ID and retain complete 12-month calendar years through 1911.
 
 The city-specific REACHES, LME, assimilation, and GHCN analyses use the following nominal GHCN station coordinates:
 
-| City | Longitude | Latitude |
-|---|---:|---:|
-| Beijing | 116.283 | 39.933 |
-| Shanghai | 121.433 | 31.167 |
-| Hong Kong | 114.167 | 22.333 |
+| City | Station ID | Longitude | Latitude | First complete year | Complete years through 1911 |
+|---|---|---:|---:|---:|---:|
+| Beijing | CHM00054511 | 116.283 | 39.933 | 1841 | 47 |
+| Shanghai | CHM00058367 | 121.433 | 31.167 | 1847 | 58 |
+| Hong Kong (Hong Kong Observatory) | CHM00045005 | 114.167 | 22.300 | 1853 | 47 |
+
+There are 30 complete calendar years common to all three stations.
 
 Longitude and latitude are expressed in decimal degrees east and north, respectively.
 
@@ -385,7 +390,7 @@ The directory:
 Data/par/
 ```
 
-contains archived city-specific prior-parameter estimates retained for reference only. The analysis does not automatically read these files; the current prior is estimated from the WorldClim-adjusted LME data. These nine reference CSVs are byte-identical to the complete, independently recomputed Prior fit from the December 4, 2026 fresh-checkout full-mode run. They are reference copies only.
+contains the nine archived city-specific prior-parameter CSVs from the December 13–14, 2026 full-mode run (`REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all --rebuild-shared`). This run used the corrected Hong Kong Observatory coordinates and excluded the initial marginal variance from the innovation-variance smoothing penalty. All nine CSVs were archived at commit `79b8a80` and their Git blob hashes match the audited full-run source files (see `Code/Workflow/archive_verified_v203_csvs.sh`). The estimates are unchanged in v2.0.4 and v2.0.5. The default workflow estimates the prior from the WorldClim-adjusted LME data; the archived files are not automatic fallback inputs. The explicit plot-only mode `FIGURE9_INPUT_MODE=archived Rscript --vanilla Code/Figure9abc.R` uses these reference copies without refitting.
 
 The file prefixes correspond to the parameters:
 
@@ -394,6 +399,8 @@ mt
 mu
 rt
 ```
+
+The `rt` files retain the initial marginal variance in 1368 and the innovation variances in 1369–1911. Only the innovation-variance plots omit the first entry; the model inputs retain it.
 
 The final character identifies the city:
 
