@@ -1179,6 +1179,14 @@ for mode in inferred-zero original; do
 done
 ```
 
+After both plot-only redraws succeed, validate the exact plotted observations and point metrics against the archived Figure 10 results and stage the original PNGs, plotting data and audit records:
+
+```bash
+python3 Code/Workflow/archive_figure_s3_redraw.py
+```
+
+This helper does not commit or push, refit the model, or change the full-run execution manifest.
+
 Inputs:
 
 ```text
