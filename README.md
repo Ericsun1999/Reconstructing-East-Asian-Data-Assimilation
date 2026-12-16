@@ -547,7 +547,7 @@ statistical model fits.
 
 ## Reproducibility Status
 
-**Development correction after v2.0.4:** Figure S3 previously retained a legacy positional GHCN reader and display windows that excluded Shanghai 1847 and Hong Kong 1853. The script now uses the same station-ID reader as Figure 10 and checks that all complete annual observations are displayed. Figure 10 and Tables S9–S10 already included these observations. The author performed a plot-only redraw from the existing assimilation outputs for both versions. All 18 city/product checks of bias, RMSE and correlation matched Figure 10; the first complete years and counts were verified (1841/47, 1847/58, 1853/47). The original PNGs, plotting CSVs and verification records are archived; see [metrics audit](reproducibility_records/figure_s3_redraw_metrics.csv) and [image audit](reproducibility_records/figure_s3_redraw_images.csv). Model fitting and numerical tables are unchanged.
+**Version v2.0.5 (December 16, 2026):** Figure S3 previously retained a legacy positional GHCN reader and display windows that excluded Shanghai 1847 and Hong Kong 1853. The script now uses the same station-ID reader as Figure 10 and checks that all complete annual observations are displayed. Figure 10 and Tables S9–S10 already included these observations. The author performed a plot-only redraw from the existing assimilation outputs for both versions. All 18 city/product checks of bias, RMSE and correlation matched Figure 10; the first complete years and counts were verified (1841/47, 1847/58, 1853/47). The original PNGs, plotting CSVs and verification records are archived; see [metrics audit](reproducibility_records/figure_s3_redraw_metrics.csv) and [image audit](reproducibility_records/figure_s3_redraw_images.csv). Model fitting and numerical tables are unchanged. The version-specific Zenodo DOI for v2.0.5 is 10.5281/zenodo.25262274.
 
 **Version v2.0.4 (December 15, 2026):** The parameter plotting script now excludes the initial marginal variance from innovation-variance panels (Figures 9(c), S4(c), and S5(c)). The original prior parameter files and all model estimates remain unchanged. The author redrew the three panels using archived prior parameters and uploaded nine PNG copies at commit `3054eef`. For each city, the manuscript, original, and inferred-zero PNGs have identical Git blob IDs. The [v2.0.4 figure synchronization audit](reproducibility_records/legacy_v2.0.4/figure_sync_audit.csv) records those reference copies; the [v2.0.3 audit](reproducibility_records/legacy_v2.0.3/figure_sync_audit.csv) is preserved. The December 13–14 full-run records are unchanged; no new model estimation was performed. The local plotting CSV has not been independently checked. The published v2.0.3 release remains unchanged. The v2.0.4 version-specific Zenodo DOI is 10.5281/zenodo.25211113.
 
@@ -604,7 +604,7 @@ independently recomputing them.
 
 ### Reproducing v2.0.3
 
-For a first reproduction, use a fresh checkout of v2.0.4 and the full command:
+For a first reproduction, use a fresh checkout of v2.0.5 and the full command:
 
 ```bash
 REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
@@ -639,11 +639,12 @@ estimation step.
 Software citation metadata are provided in
 [`CITATION.cff`](CITATION.cff).
 
-The version-specific Zenodo DOI for v2.0.4 is:
+The version-specific Zenodo DOI for v2.0.5 is:
 
-[https://doi.org/10.5281/zenodo.25211113](https://doi.org/10.5281/zenodo.25211113)
+[https://doi.org/10.5281/zenodo.25262274](https://doi.org/10.5281/zenodo.25262274)
 Earlier version-specific archives:
 
+- v2.0.4: [10.5281/zenodo.25211113](https://doi.org/10.5281/zenodo.25211113)
 - v2.0.3: [10.5281/zenodo.25176368](https://doi.org/10.5281/zenodo.25176368)
 - v2.0.2: [10.5281/zenodo.25134590](https://doi.org/10.5281/zenodo.25134590)
 
@@ -651,7 +652,7 @@ Earlier version-specific archives:
 - v2.0.0: [10.5281/zenodo.24814254](https://doi.org/10.5281/zenodo.24814254)
 - v1.0.2: [10.5281/zenodo.21878086](https://doi.org/10.5281/zenodo.21878086)
 
-Use the v2.0.4 archive for the revised manuscript, supplementary figures, and table references.
+Use the v2.0.5 archive for the revised manuscript, supplementary figures, and table references.
 
 ## License
 
