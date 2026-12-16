@@ -177,7 +177,7 @@ The prepared file used by the current workflow is:
 Data/GHCNv4.xlsx
 ```
 
-The GHCN preparation procedure should document:
+For upstream provenance, the following items should be documented when the prepared workbook is regenerated. The station identifiers, coordinate choices, temperature scaling and complete-year aggregation actually used by the distributed workflow are specified below; the exact original download date and workbook-export procedure have not been independently verified:
 
 - the exact GHCN archive version or download date;
 - the selected station identifiers;
@@ -200,7 +200,7 @@ The city-specific analyses use the following nominal GHCN station coordinates:
 | Shanghai | 121.433 | 31.167 |
 | Hong Kong Observatory | 114.167 | 22.300 |
 
-The REACHES and LME city-specific series are evaluated at the shared coordinates defined in `Code/DataPreparation/station_config.R`. GHCN temperature records are selected by station ID: Beijing `CHM00054511`, Shanghai `CHM00058367`, and Hong Kong Observatory `CHM00045005`. Only years in 1368–1911 with all 12 monthly TAVG values are retained. The expected station-specific counts are 47, 58, and 47, with 30 years common to all three stations.
+The REACHES and LME city-specific series are evaluated at the shared coordinates defined in `Code/DataPreparation/station_config.R`. GHCN temperature records are selected by station ID: Beijing `CHM00054511`, Shanghai `CHM00058367`, and Hong Kong Observatory `CHM00045005`. Only years in 1368–1911 with all 12 valid monthly TAVG values are retained. Missing values (including -9999) are excluded, and the arithmetic mean of the 12 values is divided by 100 to convert hundredths of degrees Celsius to degrees Celsius. The first complete years are 1841, 1847, and 1853, respectively; the station-specific counts are 47, 58, and 47, with 30 years common to all three stations. Figure 10 and Figure S3 use this same extraction.
 
 
 ## 4. Historical Gridded Population Data
@@ -269,13 +269,16 @@ The default public workflow begins from the prepared files distributed under `Da
 
 ```text
 Data/temperature index value.v1.xlsx
+Data/precipitation index value.xlsx
 Data/GHCNv4.xlsx
 Data/LME data/a1.csv.gz
 ...
 Data/LME data/a13.csv.gz
+Data/WorldClim/worldclim_offsets_all_269.csv
+Data/Population/
 ```
 
-The historical population component begins from the six GeoTIFF files downloaded from the CASEarth Data Sharing and Service Portal:
+The historical population component begins from the six GeoTIFF files already distributed in `Data/Population/`, originally obtained from the CASEarth Data Sharing and Service Portal:
 
 ```text
 1776_pd.tif
@@ -286,7 +289,7 @@ The historical population component begins from the six GeoTIFF files downloaded
 1953_pd.tif
 ```
 
-The exact repository location of these GeoTIFF files must match the population-data paths specified in the analysis scripts.
+These six GeoTIFFs are already present under `Data/Population/`; no separate download is needed for the default public workflow.
 
 The scripts and documentation under `Data/Get_data/` describe optional upstream acquisition and preparation steps.
 

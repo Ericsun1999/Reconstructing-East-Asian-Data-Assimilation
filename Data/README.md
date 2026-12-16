@@ -42,7 +42,7 @@ Data/
 ├── LME data/                      Prepared LME ensemble-member files
 ├── Population/                    Historical population raster data
 ├── WorldClim/                     Prepared WorldClim bias-correction offsets
-├── par/                           Archived city-specific prior-parameter estimates (reference only)
+├── par/                           Archived prior estimates (reference and explicit plot-only input)
 ├── GHCNv4.xlsx                    GHCN instrumental temperature data
 ├── data_dictionary.csv            Variable-level data documentation
 ├── precipitation index value.xlsx   REACHES documentary precipitation records
@@ -459,7 +459,7 @@ Output/Intermediate/Assimilation/assimilation_HongKong.csv
 The grid posterior mean, variance and diagnostics are generated in the
 same intermediate directory by `Code/Assimilation_grid.R`. Figure 10,
 Figure S3 and Figure S1 read the generated products in their own
-workspace; none reads or writes a `Data/Valid/` snapshot. The dictionary
+workspace; none reads or writes a `Data/Valid/` snapshot. The v2.0.5 Figure S3 redraw also archives the plotted data for both documentary versions as `Result/<version>/Table/FigureS3_plot_data.csv`. The dictionary
 documents the quantities used in these products. Selected final tables
 and figures are archived separately in `Result/` and `Figure/`.
 

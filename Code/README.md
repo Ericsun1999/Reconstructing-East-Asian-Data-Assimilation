@@ -36,19 +36,25 @@ Data/Get_data/README.md
 Code/
 ├── Analysis/                      Manuscript tables and validation
 │   ├── coverage_population_GAM.R
-│   └── interval_compatibility.R
+│   ├── interval_compatibility.R
+│   └── station_interval_validation.R
 ├── DataPreparation/               All source-data preparation
 │   ├── prepare_lme_annual.R
 │   ├── prepare_worldclim_bias_correction.R
-│   └── prepare_precipitation_augmented_reaches.R
+│   ├── prepare_precipitation_augmented_reaches.R
+│   └── station_config.R
 ├── SupportingAnalyses/            Optional numerical and input validation
 │   ├── README.md                  Explanations and optional commands
 │   ├── validate_observation_variance_cv.R
 │   ├── test_observation_variance.R
-│   └── diagnose_precipitation_augmentation.R
+│   ├── diagnose_precipitation_augmentation.R
+│   ├── validate_ghcn_stations.R
+│   └── validate_prior_regularization.R
 ├── Workflow/
 │   ├── run_single_version.R       Internal worker called by run_all.R
-│   └── snapshot_augmentation_reconstruction.R  Archive completed versions
+│   ├── snapshot_augmentation_reconstruction.R  Archive completed versions
+│   ├── archive_verified_v203_csvs.sh  Historical v2.0.3 CSV archival
+│   └── archive_figure_s3_redraw.py   Validated v2.0.5 plot archival
 ├── Supplementary/                 Supplementary figure scripts (S1–S3, S6–S9)
 │   ├── FigureS6-8.R              Generate S6–S8 and paired-comparison CSVs
 │   └── FigureS9.py               Python/TikZ reliability diagram and optional recomputation
@@ -57,10 +63,11 @@ Code/
 ├── cv_observation_variance.R      Required Original-input blocked-CV estimator
 ├── Get_tempe_all_data.R
 ├── Prior.R
+├── Assimilation_grid.R
 └── prepare_calibration.R
 ```
 
-All commands below are run from the repository root. The three
+Unless otherwise specified, commands below are run from the repository root. The five
 SupportingAnalyses scripts are optional validation and diagnostics
 and are not required by the full reproduction; see
 [their documentation](SupportingAnalyses/README.md). The Original-input
@@ -77,10 +84,9 @@ indices and serves as the sensitivity reference. Inferred zeros are
 distinguished from observed temperature categories in the input
 provenance and descriptive maps.
 
-From the repository root:
+From the repository root of the desired version-specific release (v2.0.5 for the revised manuscript):
 
 ~~~bash
-git pull
 REPRODUCTION_MODE=full Rscript --vanilla run_all.R --all
 ~~~
 
@@ -656,19 +662,18 @@ The city-specific REACHES predictions are kriged directly at the nominal GHCN st
 
 This script estimates the ridge-penalized nonstationary AR(1) parameters used as the dynamic prior in the city-specific assimilation analyses. The variance smoothing penalty starts at t=2 (innovation variances only); the initial marginal variance retains its Gaussian likelihood contribution and is updated to max(S1, 1e-10). The same objective and update are used by `Assimilation_grid.R`. Old-model checkpoints are incompatible.
 
-Before rebuilding the shared Prior, the standalone fixed-lambda audit compares both objectives on the v2.0.2 historical city input and then isolates the Hong Kong coordinate/offset change. It requires the old shared LME and Prior outputs to remain intact (or an explicitly supplied archived Intermediate directory):
+The historical fixed-lambda migration audit compares both objectives on the v2.0.2 city input and then isolates the Hong Kong coordinate/offset change. It requires the old v2.0.2 shared LME and Prior intermediates and Git history. Since the active shared workspace has been rebuilt for v2.0.3, supply an explicitly preserved v2.0.2 baseline directory rather than using the current workspace:
 
 ```bash
-Rscript --vanilla Code/SupportingAnalyses/validate_prior_regularization.R
-# Optional: --baseline-dir=/path/to/archived/Intermediate
+Rscript --vanilla Code/SupportingAnalyses/validate_prior_regularization.R --baseline-dir=/path/to/archived/v2.0.2/Intermediate
 ```
 
-This audit does not execute the penalty search or write reconstruction outputs. It records parameter differences, objective histories, convergence and prior marginal variance diagnostics under `Output/Stage3_Prior/`. The final analysis must rerun the full 343-combination penalty search at each city.
+This audit does not execute the penalty search or write reconstruction outputs. It records parameter differences, objective histories, convergence and prior marginal variance diagnostics under `Output/Stage3_Prior/`. The required full 343-combination penalty search at each city was subsequently completed during the December 13–14, 2026 full run. Versions v2.0.4 and v2.0.5 do not refit the prior.
 
 Input:
 
 ```text
-Output/Intermediate/LME/lme_city3_annual_1368_1911.csv
+Output/Intermediate/LME/WorldClim_Corrected/lme_city3_annual_1368_1911.csv
 ```
 
 It estimates the annual parameter sequences for Beijing, Shanghai, and Hong Kong and writes:
@@ -847,7 +852,7 @@ saved cluster assignments; they do not independently choose K.
 Inputs:
 
 ```text
-Output/Intermediate/LME/lme_city3_annual_1368_1911.csv
+Output/Intermediate/LME/WorldClim_Corrected/lme_city3_annual_1368_1911.csv
 Output/Intermediate/REACHES/reaches_kriging_city3_mean.csv
 Output/Intermediate/REACHES/reaches_kriging_city3_sd.csv
 ```
@@ -951,7 +956,7 @@ Output/Figure9/Figure9abc_parameter_plot_data.csv
 Inputs include:
 
 ```text
-Output/Intermediate/LME/lme_city3_annual_1368_1911.csv
+Output/Intermediate/LME/WorldClim_Corrected/lme_city3_annual_1368_1911.csv
 Output/Intermediate/REACHES/reaches_kriging_city3_mean.csv
 Output/Intermediate/REACHES/reaches_kriging_city3_sd.csv
 Output/Intermediate/REACHES/reaches_kriging_metadata.csv
@@ -1179,13 +1184,13 @@ for mode in inferred-zero original; do
 done
 ```
 
-After both plot-only redraws succeed, validate the exact plotted observations and point metrics against the archived Figure 10 results and stage the original PNGs, plotting data and audit records:
+For the historical v2.0.5 migration from the pre-redraw reference files, after both plot-only redraws succeeded the following archival helper validated the exact plotted observations and point metrics against the archived Figure 10 results and staged the original PNGs, plotting data and audit records:
 
 ```bash
 python3 Code/Workflow/archive_figure_s3_redraw.py
 ```
 
-This helper does not commit or push, refit the model, or change the full-run execution manifest.
+This migration has already been completed in v2.0.5. Do not rerun the archival helper on an already migrated checkout; it deliberately refuses to overwrite the preserved v2.0.4 audit. To reproduce the figures, use the redraw command above and compare the outputs with the archived PNGs and plotting CSVs. The helper does not commit or push, refit the model, or change the full-run execution manifest.
 
 Inputs:
 
